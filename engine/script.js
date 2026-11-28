@@ -43,200 +43,54 @@ const skillDegreeSteps = {
 const INITIAL_PRACTITIONER_SKILLS = 6;
 
 const classDefinitions = {
-  Vanguarda: {
-    description: 'O Vanguarda é o especialista em combate corpo a corpo. Sua função é permanecer na linha de frente, enfrentando os maiores perigos enquanto protege seus companheiros através da própria presença em combate. Essa Classe domina praticamente qualquer arma de curto alcance, desde espadas e lanças até machados, foices, manoplas, escudos e inúmeras outras possibilidades. Mais do que dominar uma arma específica, um Vanguarda aprende a transformar qualquer confronto direto em sua vantagem. Embora possua grande resistência e capacidade ofensiva, cada Vanguarda luta de maneira diferente, pois seu verdadeiro diferencial continua sendo o Nexo que carrega.',
-    abilities: [
-      {
-        nome: 'Postura de Combate', nivel: '1', custo: '1 PN', acao: 'Livre',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: 'Até o início do seu próximo turno',
-        favoriteId: 'vanguarda',
-        efeito: 'Você assume uma postura de combate até o início do seu próximo turno. Escolha um dos efeitos:\n\nPostura Agressiva: recebe +2 em testes de ataque corpo a corpo;\n\nPostura Defensiva: recebe +2 na Defesa.\n\nApenas uma postura pode permanecer ativa por vez.'
-      },
-      {
-        nome: 'Ímpeto de Batalha', nivel: '4', custo: '1 PN', acao: '',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: '',
-        efeito: 'Uma vez por rodada, depois de acertar um ataque corpo a corpo, você pode gastar 1 PN para se deslocar uma distância curta sem consumir sua ação de movimento.\n\nEsse deslocamento pode ser utilizado para continuar perseguindo o alvo atingido, aproximar-se de outro inimigo, ocupar uma posição próxima mais vantajosa, proteger uma passagem ou um aliado ou reposicionar-se dentro do confronto.\n\nO movimento deve manter o personagem envolvido diretamente no combate. Ele não representa uma fuga completa, mas um avanço agressivo ou uma mudança rápida de posição.'
-      },
-      {
-        nome: 'Tenacidade', nivel: '7', custo: '', acao: '',
-        frequencia: 'Uma vez por combate', alcance: '', duracao: 'Até o final do combate',
-        efeito: 'Uma vez por combate, quando seus PV forem reduzidos à metade do valor máximo ou menos, você recebe uma quantidade de PV temporários igual ao seu nível + Vigor.\n\nOs PV temporários absorvem dano antes dos seus PV normais e desaparecem ao final do combate caso ainda restem.\n\nAo ativar Tenacidade, você também pode utilizar imediatamente Postura de Combate, sem gastar PN e sem consumir uma ação. Essa ativação pode ocorrer mesmo que você já tenha utilizado Postura de Combate naquela rodada. Nesse caso, a nova postura substitui a anterior.'
-      },
-      {
-        nome: 'Postura Perfeita', nivel: '10', custo: '4 PN', acao: 'Livre',
-        frequencia: 'Uma vez por cena', alcance: '', duracao: '3 rodadas',
-        efeito: 'Uma vez por cena, como uma ação livre, você pode gastar 4 PN para ativar Postura Perfeita durante 3 rodadas. Enquanto ela estiver ativa, recebe +3 na Defesa, +3 em testes de ataque corpo a corpo e +3 no dano causado por ataques corpo a corpo.\n\nPostura Perfeita pode permanecer ativa ao mesmo tempo que Postura de Combate. Seus bônus são cumulativos.\n\nA duração começa na rodada em que a habilidade é ativada e termina no final da terceira rodada do personagem.'
-      }
-    ],
-    progression: [
-      ['1', 'Postura de Combate; 2 Manifestações iniciais; 6 perícias Praticantes'],
-      ['2', 'Nova Manifestação'], ['3', '+1 em um atributo; 2 avanços de domínio'],
-      ['4', 'Ímpeto de Batalha'], ['5', 'Nova Manifestação'],
-      ['6', '+1 em um atributo; 2 avanços de domínio; desbloqueia Experiente'],
-      ['7', 'Tenacidade'], ['8', 'Nova Manifestação'],
-      ['9', '+1 em um atributo; 2 avanços de domínio; desbloqueia Mestre'],
-      ['10', 'Postura Perfeita'], ['11', 'Ápice do Nexo']
-    ]
+  "Vanguarda": {
+    "description": "O Vanguarda é o especialista em combate corpo a corpo. Sua função é permanecer na linha de frente, enfrentando os maiores perigos enquanto protege seus companheiros através da própria presença em combate. Essa Classe domina praticamente qualquer arma de curto alcance, desde espadas e lanças até machados, foices, manoplas, escudos e inúmeras outras possibilidades. Mais do que dominar uma arma específica, um Vanguarda aprende a transformar qualquer confronto direto em sua vantagem. Embora possua grande resistência e capacidade ofensiva, cada Vanguarda luta de maneira diferente, pois seu verdadeiro diferencial continua sendo o Nexo que carrega."
   },
-  Atirador: {
-    description: 'O Atirador especializou sua vida em eliminar ameaças à distância. Seja utilizando armas de fogo, arcos, bestas, facas de arremesso ou qualquer outro armamento de longo alcance, sua maior característica é a precisão. Enquanto outras Classes precisam se aproximar do perigo, o Atirador prefere analisar o campo de batalha, encontrar a melhor posição possível e atacar no momento exato. Quando combinado com um Nexo criativo, torna-se capaz de transformar projéteis comuns em técnicas extremamente perigosas e imprevisíveis.',
-    abilities: [
-      {
-        nome: 'Mira Precisa', nivel: '1', custo: '1 PN', acao: 'Livre',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: '',
-        favoriteId: 'atirador',
-        efeito: 'Antes de realizar um ataque à distância, você pode rolar +1d20 no teste de ataque e manter apenas o maior resultado entre todos os dados.\n\nEsse dado adicional é temporário e não aumenta seu atributo de Agilidade.'
-      },
-      {
-        nome: 'Reposicionamento Tático', nivel: '4', custo: '', acao: '',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: '',
-        efeito: 'Uma vez por rodada, depois de realizar um ataque à distância, você pode se deslocar uma distância curta sem consumir sua ação de movimento.\n\nVocê pode utilizar esse deslocamento para alcançar uma cobertura próxima, afastar-se de um inimigo, obter uma linha de visão melhor, mudar o ângulo de seus próximos ataques ou ocupar uma posição elevada ou protegida.\n\nO ataque não precisa acertar para permitir o reposicionamento. A habilidade representa a movimentação treinada que acontece logo após o disparo ou arremesso.'
-      },
-      {
-        nome: 'Ponto Fraco', nivel: '7', custo: '2 PN', acao: '',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: '',
-        efeito: 'Uma vez por rodada, quando acertar um ataque à distância utilizando Mira Precisa, você pode gastar 2 PN para causar um dado adicional de dano da arma.\n\nO dado adicional deve ser do mesmo tipo utilizado no dano principal da arma. Por exemplo, 1d10 passa a 2d10, 2d6 passa a 3d6 e 3d4 passa a 4d4.\n\nBônus fixos de dano não são duplicados. Ponto Fraco deve ser ativado depois que o ataque acertar, mas antes da rolagem de dano.'
-      },
-      {
-        nome: 'Olho do Predador', nivel: '10', custo: '4 PN', acao: 'Livre',
-        frequencia: 'Uma vez por cena', alcance: '', duracao: '3 rodadas',
-        efeito: 'Uma vez por cena, como uma ação livre, você pode gastar 4 PN para ativar Olho do Predador durante 3 rodadas. Durante esse período, você recebe +3 em testes de ataque à distância, +3 no dano de ataques à distância, pode utilizar Mira Precisa gratuitamente uma vez por rodada, ignora penalidades provocadas pela distância e ignora os benefícios de cobertura parcial utilizados pelo alvo.\n\nCobertura total ainda impede o ataque caso você não consiga enxergar ou atingir o alvo. A utilização gratuita de Mira Precisa continua respeitando o limite de uma vez por rodada.'
-      }
-    ],
-    progression: [
-      ['1', 'Mira Precisa; 2 Manifestações iniciais; 6 perícias Praticantes'],
-      ['2', 'Nova Manifestação'], ['3', '+1 em um atributo; 2 avanços de domínio'],
-      ['4', 'Reposicionamento Tático'], ['5', 'Nova Manifestação'],
-      ['6', '+1 em um atributo; 2 avanços de domínio; desbloqueia Experiente'],
-      ['7', 'Ponto Fraco'], ['8', 'Nova Manifestação'],
-      ['9', '+1 em um atributo; 2 avanços de domínio; desbloqueia Mestre'],
-      ['10', 'Olho do Predador'], ['11', 'Ápice do Nexo']
-    ]
+  "Atirador": {
+    "description": "O Atirador especializou sua vida em eliminar ameaças à distância. Seja utilizando armas de fogo, arcos, bestas, facas de arremesso ou qualquer outro armamento de longo alcance, sua maior característica é a precisão. Enquanto outras Classes precisam se aproximar do perigo, o Atirador prefere analisar o campo de batalha, encontrar a melhor posição possível e atacar no momento exato. Quando combinado com um Nexo criativo, torna-se capaz de transformar projéteis comuns em técnicas extremamente perigosas e imprevisíveis."
   },
-  Arcano: {
-    description: 'O Arcano dedica praticamente toda a sua vida ao domínio da Ressonância. Para essa Classe, o Nexo não é apenas uma ferramenta de combate, mas sua principal arma. Sua força está na criatividade e na capacidade de explorar ao máximo sua Assinatura, desenvolvendo habilidades capazes de controlar o campo de batalha, causar grandes quantidades de dano ou resolver situações das formas mais inesperadas. Apesar de possuir menor resistência física que outras Classes, um Arcano bem preparado pode mudar completamente o rumo de um combate através do uso inteligente de seu Nexo.',
-    abilities: [
-      {
-        nome: 'Canalização Arcana', nivel: '1', custo: '1 PN adicional', acao: 'Padrão',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: '',
-        favoriteId: 'arcano',
-        efeito: 'Ao utilizar Canalização Arcana, escolha uma Manifestação conhecida que cause dano ou recupere Pontos de Vida e utilize-a como parte desta mesma ação.\n\nAo calcular o dano ou a cura dessa Manifestação, adicione +1 dado adicional do mesmo tipo utilizado por ela. Por exemplo, uma Manifestação que normalmente cause 2d8 de dano passa a causar 3d8, enquanto uma Manifestação que recupere 2d6 + Intelecto PV passa a recuperar 3d6 + Intelecto PV.\n\nO custo normal da Manifestação ainda deve ser pago, além do custo da Canalização Arcana. Canalização Arcana não aumenta efeitos que não utilizem dados de dano ou cura e não modifica outros efeitos da Manifestação.'
-      },
-      {
-        nome: 'Moldagem Ressonante', nivel: '4', custo: '1 PN adicional', acao: '',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: '',
-        efeito: 'Uma vez por rodada, ao utilizar uma Manifestação, você pode gastar 1 PN adicional para escolher um dos seguintes aprimoramentos: aumentar o alcance em uma categoria, aumentar a área afetada ou aumentar sua duração em 1 rodada.\n\nUma Manifestação de alcance curto poderia alcançar distância média, e uma de alcance médio poderia alcançar distância longa. O aumento de área deve ser determinado pelo mestre de acordo com a forma original da capacidade.\n\nA duração só pode ser aumentada caso a Manifestação permaneça ativa por rodadas. Efeitos instantâneos não recebem esse benefício. O aprimoramento escolhido precisa ser compatível com a Manifestação.'
-      },
-      {
-        nome: 'Canalização Acelerada', nivel: '7', custo: '4 PN adicionais', acao: '',
-        frequencia: 'Uma vez por rodada', alcance: '', duracao: '',
-        efeito: 'Uma vez por rodada, você pode gastar 4 PN adicionais para utilizar como ação de movimento uma Manifestação que normalmente exigiria uma ação padrão. O custo normal da Manifestação também deve ser pago.\n\nPor exemplo, caso uma Manifestação custe 3 PN, utilizá-la através de Canalização Acelerada custará um total de 7 PN. Depois disso, você ainda conserva sua ação padrão e pode utilizá-la normalmente, inclusive para realizar outra Manifestação.\n\nManifestações que exigem ação completa, reação, condições especiais ou preparação não podem ser aceleradas, salvo quando o mestre determinar que a capacidade é compatível com essa habilidade.'
-      },
-      {
-        nome: 'Convergência Arcana', nivel: '10', custo: 'Custos normais das Manifestações', acao: '',
-        frequencia: 'Uma vez por cena', alcance: '', duracao: '',
-        efeito: 'Uma vez por cena, quando utilizar uma Manifestação como ação padrão, você pode utilizar duas Manifestações diferentes como parte da mesma ação.\n\nAs duas Manifestações são resolvidas separadamente, exigem o pagamento normal de seus custos, podem possuir alvos e efeitos diferentes e seguem normalmente seus testes, alcances e limitações. Você não pode utilizar duas vezes a mesma Manifestação através de Convergência Arcana.\n\nEssa habilidade pode ser combinada com Canalização Acelerada. Nesse caso, você pode utilizar uma Manifestação como ação de movimento e outras duas através de Convergência Arcana como ação padrão, totalizando até três Manifestações no mesmo turno. Todos os custos precisam ser pagos normalmente.'
-      }
-    ],
-    progression: [
-      ['1', 'Canalização Arcana; 2 Manifestações iniciais; 6 perícias Praticantes'],
-      ['2', 'Nova Manifestação'], ['3', '+1 em um atributo; 2 avanços de domínio'],
-      ['4', 'Moldagem Ressonante'], ['5', 'Nova Manifestação'],
-      ['6', '+1 em um atributo; 2 avanços de domínio; desbloqueia Experiente'],
-      ['7', 'Canalização Acelerada'], ['8', 'Nova Manifestação'],
-      ['9', '+1 em um atributo; 2 avanços de domínio; desbloqueia Mestre'],
-      ['10', 'Convergência Arcana'], ['11', 'Ápice do Nexo']
-    ]
+  "Arcano": {
+    "description": "O Arcano dedica praticamente toda a sua vida ao domínio da Ressonância. Para essa Classe, o Nexo não é apenas uma ferramenta de combate, mas sua principal arma. Sua força está na criatividade e na capacidade de explorar ao máximo sua Assinatura, desenvolvendo habilidades capazes de controlar o campo de batalha, causar grandes quantidades de dano ou resolver situações das formas mais inesperadas. Apesar de possuir menor resistência física que outras Classes, um Arcano bem preparado pode mudar completamente o rumo de um combate através do uso inteligente de seu Nexo."
   },
-  Guardião: {
-    pvBase: 22,
-    pvPerLevel: 5,
-    pnBase: 12,
-    pnPerLevel: 3,
-    legacy: true,
-    ability: {
-      nome: 'Pulso Restaurador',
-      nivel: '1',
-      custo: '1 PN',
-      acao: 'Padrão',
-      frequencia: 'Uma vez por rodada',
-      alcance: 'Curto',
-      duracao: '',
-      efeito: 'Escolha você ou uma criatura em alcance curto que possa enxergar. O alvo recupera 2d4 + Intelecto Pontos de Vida.\n\nEssa habilidade não pode ser utilizada em personagens mortos.'
+  "Guardião": {
+    "pvBase": 22,
+    "pvPerLevel": 5,
+    "pnBase": 12,
+    "pnPerLevel": 3,
+    "legacy": true,
+    "ability": {
+      "nome": "Pulso Restaurador",
+      "nivel": "1",
+      "custo": "1 PN",
+      "acao": "Padrão",
+      "frequencia": "Uma vez por rodada",
+      "alcance": "Curto",
+      "duracao": "",
+      "efeito": "Escolha você ou uma criatura em alcance curto que possa enxergar. O alvo recupera 2d4 + Intelecto Pontos de Vida.\n\nEssa habilidade não pode ser utilizada em personagens mortos."
     }
   },
-  'Guardião Bastião': {
-    description: 'O Guardião Bastião acredita que proteger também é uma forma de lutar. Feito para ocupar a linha de frente, ele transforma sua própria presença em uma barreira entre o perigo e seus aliados, resistindo a ataques, impedindo avanços e segurando posições que outros não conseguiriam manter. Um Bastião não luta apenas para sobreviver, mas para garantir que aqueles ao seu lado continuem de pé. Ainda assim, proteção não significa passividade: quando chega a hora de avançar, ele sabe usar sua força para pressionar o inimigo e abrir espaço para a equipe.',
-    abilities: [
-      {
-        nome: 'Guarda Ressonante', nivel: '1', custo: '1 PN', acao: 'Livre',
-        frequencia: 'Uma vez por rodada', alcance: 'Curto', duracao: 'Até o início do seu próximo turno',
-        efeito: 'Como uma Ação Livre, uma vez por rodada, você pode gastar 1 PN e escolher você ou um aliado em alcance curto que possa perceber. O alvo recebe +2 de Defesa até o início do seu próximo turno.\n\nVocê só pode manter uma criatura sob o efeito de Guarda Ressonante por vez. Utilizar essa habilidade novamente encerra o efeito anterior.'
-      },
-      {
-        nome: 'Intervenção Ressonante', nivel: '4', custo: '2 PN', acao: 'Reação',
-        frequencia: 'Uma vez por rodada', alcance: 'Curto', duracao: '',
-        efeito: 'Quando você ou um aliado em alcance curto sofrer dano, utilize sua Reação depois que o dano for anunciado, mas antes que seja aplicado aos PV, para reduzi-lo em 1d8 + Intelecto.\n\nA redução pode diminuir o dano até 0, mas nunca transformá-lo em cura. Você precisa perceber o aliado ou compreender que ele está sendo atacado.'
-      },
-      {
-        nome: 'Guarda Inabalável', nivel: '7', custo: '', acao: '',
-        frequencia: 'Ao usar Intervenção Ressonante', alcance: 'Curto', duracao: 'Até o início do seu próximo turno',
-        efeito: 'Sempre que utilizar Intervenção Ressonante em uma criatura, ela também recebe +2 de Defesa até o início do seu próximo turno.\n\nSe a Intervenção reduzir completamente o dano a 0, o alvo não pode ser empurrado, derrubado ou deslocado contra a própria vontade pelo efeito daquele ataque.'
-      },
-      {
-        nome: 'Fortaleza Ressonante', nivel: '10', custo: '5 PN', acao: 'Livre',
-        frequencia: 'Uma vez por cena', alcance: 'Curto', duracao: '3 rodadas',
-        efeito: 'Você cria uma área que acompanha seus movimentos. Você e seus aliados em alcance curto recebem +3 de Defesa, redução de 2 de dano contra todas as fontes e resistência contra efeitos que tentem empurrar, derrubar ou deslocar.\n\nUma vez durante a duração, quando você ou um aliado em alcance curto fosse reduzido a 0 PV, utilize sua Reação para fazer com que permaneça com 1 PV.'
-      }
-    ],
-    progression: [
-      ['1', 'Guarda Ressonante; 2 Manifestações iniciais; 6 perícias Praticantes'],
-      ['2', 'Nova Manifestação'], ['3', '+1 em um atributo; 2 avanços de domínio'],
-      ['4', 'Intervenção Ressonante'], ['5', 'Nova Manifestação'],
-      ['6', '+1 em um atributo; 2 avanços de domínio; desbloqueia Experiente'],
-      ['7', 'Guarda Inabalável'], ['8', 'Nova Manifestação'],
-      ['9', '+1 em um atributo; 2 avanços de domínio; desbloqueia Mestre'],
-      ['10', 'Fortaleza Ressonante'], ['11', 'Ápice do Nexo']
-    ]
+  "Guardião Bastião": {
+    "description": "O Guardião Bastião acredita que proteger também é uma forma de lutar. Feito para ocupar a linha de frente, ele transforma sua própria presença em uma barreira entre o perigo e seus aliados, resistindo a ataques, impedindo avanços e segurando posições que outros não conseguiriam manter. Um Bastião não luta apenas para sobreviver, mas para garantir que aqueles ao seu lado continuem de pé. Ainda assim, proteção não significa passividade: quando chega a hora de avançar, ele sabe usar sua força para pressionar o inimigo e abrir espaço para a equipe."
   },
-  'Guardião Regente': {
-    description: 'O Guardião Regente acredita que proteger um grupo também significa garantir que cada aliado consiga lutar em sua melhor condição. Especialista em suporte, restauração e controle do ritmo de combate, utiliza seu Nexo para fortalecer aliados, enfraquecer inimigos e impedir que pequenos problemas se transformem em derrotas. Sua função não é apenas curar: um Regente experiente observa o campo, identifica quem precisa de ajuda e interfere no momento certo.',
-    abilities: [
-      {
-        nome: 'Pulso Restaurador', nivel: '1', custo: '1 PN', acao: 'Padrão',
-        frequencia: 'Uma vez por rodada', alcance: 'Curto', duracao: '',
-        efeito: 'Escolha você ou uma criatura em alcance curto que possa enxergar. O alvo recupera 2d4 + Intelecto Pontos de Vida.\n\nPulso Restaurador não pode recuperar personagens mortos.'
-      },
-      {
-        nome: 'Ordem Ressonante', nivel: '4', custo: '2 PN', acao: 'Padrão',
-        frequencia: 'Uma vez por rodada', alcance: 'Curto', duracao: 'Até o início do seu próximo turno',
-        efeito: 'Escolha uma criatura em alcance curto e um efeito.\n\nFortalecer: um aliado recebe +1d20 no próximo Teste que realizar até o início do seu próximo turno.\n\nEnfraquecer: um inimigo realiza um Teste de Vontade contra seu Limiar de Ressonância. Se falhar, recebe -1d20 no próximo Teste que realizar até o início do seu próximo turno.'
-      },
-      {
-        nome: 'Regência Compartilhada', nivel: '7', custo: '+1 PN', acao: '',
-        frequencia: 'Ao usar Ordem Ressonante ou Pulso Restaurador', alcance: 'Curto', duracao: '',
-        efeito: 'Ao utilizar Ordem Ressonante, gaste 1 PN adicional para escolher uma segunda criatura em alcance curto. Cada criatura resolve seus efeitos e Testes separadamente.\n\nAo utilizar Pulso Restaurador, gaste 1 PN adicional para escolher uma segunda criatura em alcance curto. Ela recupera metade da cura total gerada, incluindo Intelecto e outros bônus, arredondada para baixo.'
-      },
-      {
-        nome: 'Campo de Regência', nivel: '10', custo: '5 PN', acao: 'Livre',
-        frequencia: 'Uma vez por cena', alcance: 'Curto', duracao: '3 rodadas',
-        efeito: 'A área acompanha seus movimentos. Aliados em alcance curto recebem +1d20 no primeiro Teste de cada rodada e +1d6 nas curas realizadas por habilidades do Guardião Regente.\n\nAntes do primeiro Teste de cada rodada, inimigos em alcance curto realizam Vontade contra seu Limiar de Ressonância; em caso de falha, recebem -1d20 nesse Teste. Uma vez durante a duração, remova uma Condição negativa de um aliado em alcance curto sem gastar ação adicional.'
-      }
-    ],
-    progression: [
-      ['1', 'Pulso Restaurador; 2 Manifestações iniciais; 6 perícias Praticantes'],
-      ['2', 'Nova Manifestação'], ['3', '+1 em um atributo; 2 avanços de domínio'],
-      ['4', 'Ordem Ressonante'], ['5', 'Nova Manifestação'],
-      ['6', '+1 em um atributo; 2 avanços de domínio; desbloqueia Experiente'],
-      ['7', 'Regência Compartilhada'], ['8', 'Nova Manifestação'],
-      ['9', '+1 em um atributo; 2 avanços de domínio; desbloqueia Mestre'],
-      ['10', 'Campo de Regência'], ['11', 'Ápice do Nexo']
-    ]
+  "Guardião Regente": {
+    "description": "O Guardião Regente acredita que proteger um grupo também significa garantir que cada aliado consiga lutar em sua melhor condição. Especialista em suporte, restauração e controle do ritmo de combate, utiliza seu Nexo para fortalecer aliados, enfraquecer inimigos e impedir que pequenos problemas se transformem em derrotas. Sua função não é apenas curar: um Regente experiente observa o campo, identifica quem precisa de ajuda e interfere no momento certo."
   }
 };
 Object.entries(window.CronicasAlphaStats.classes).forEach(([name, stats]) => {
   Object.assign(classDefinitions[name], stats);
 });
+Object.entries(window.CronicasAlphaAbilities).forEach(([name, abilities]) => {
+  classDefinitions[name].abilities = abilities;
+  classDefinitions[name].progression = [
+    [1,'Habilidade inicial, duas Manifestações e seis perícias Praticantes'],
+    [2,'Terceira Manifestação'],[3,'+1 atributo e dois avanços de domínio'],
+    [4,'Segunda habilidade de classe'],[5,'Quarta Manifestação'],
+    [6,'+1 atributo, dois avanços e grau Experiente'],[7,'Terceira habilidade de classe'],
+    [8,'Quinta Manifestação'],[9,'+1 atributo, dois avanços e grau Mestre'],
+    [10,'Quarta habilidade de classe'],[11,'Ápice do Nexo, +1 atributo e Manifestação X']
+  ];
+});
+
 
 const resourceLabels = {
   pvAtual: 'PV',
@@ -4438,28 +4292,13 @@ function getApexAttribute(excludeId = '') {
 }
 
 function normalizeAttributesForLevel() {
-  const level = integerBetween(document.getElementById('nivel')?.value, 1, 11);
-  const maximum = getAttributeMaximum(level);
-  let apexClaimed = false;
-  const changedIds = [];
-
-  ATTRIBUTE_IDS.forEach(id => {
+  const maximum = getAttributeMaximum();
+  for (const id of ATTRIBUTE_IDS) {
     const input = document.getElementById(id);
-    const previousValue = Number(input.value);
-    let nextValue = integerBetween(input.value, 1, maximum);
-
-    if (level === 11 && nextValue === 6) {
-      if (apexClaimed) nextValue = 5;
-      else apexClaimed = true;
-    }
-
-    input.value = nextValue;
     input.max = maximum;
-    input.dataset.lastValidValue = String(nextValue);
-    if (previousValue !== nextValue) changedIds.push(id);
-  });
-
-  return changedIds;
+    input.dataset.lastValidValue = input.value;
+  }
+  return [];
 }
 
 function setStatus(text, mode = 'saved') {
@@ -5341,7 +5180,7 @@ function createEmptyCharacterState() {
     enchantments: [],
     goldGeneration: window.GoldGeneration.normalizeState(),
     abilities: [],
-    manifestations: [{ nome: 'Manifestação 1' }],
+    manifestations: [],
     automaticAbilityFavorites: {},
     notes: [],
     activeEffects: [],
@@ -5361,6 +5200,7 @@ function restoreState(saved) {
   window.CronicasAlphaStats.recalculate({fields:state.fields, statisticsMode:restored.statisticsMode});
   state.statisticsMode = restored.statisticsMode;
   state.skills = isPlainObject(restored.skills) ? { ...restored.skills } : {};
+  window.CronicasAlphaCharacterRules.grantSkill(state);
   state.equipment = Array.isArray(restored.equipment) ? cloneCharacterState(restored.equipment) : [];
   state.enchantments = cloneCharacterState(restored.enchantments || []);
   state.goldGeneration = window.GoldGeneration.normalizeState(restored.goldGeneration);
@@ -5410,9 +5250,7 @@ function restoreState(saved) {
   restoreDynamicList('listaHabilidades', 'templateHabilidade', state.abilities, 'Nova habilidade');
   restoreDynamicList('listaManifestacoes', 'templateManifestacao', window.CoyoteEyes.activeRecords(state), 'Nova Manifestação');
 
-  if (!state.manifestations.length && !state.coyoteEyes) {
-    addDynamicCard('listaManifestacoes', 'templateManifestacao', { nome: 'Manifestação 1' });
-  }
+
   renderNotes(state.notes);
   renderActiveEffects(state.activeEffects);
 
@@ -5514,88 +5352,19 @@ function getOfficialSkillDegrees() {
 
 function analyzeSkillDistribution(
   degrees = getOfficialSkillDegrees(),
-  level = integerBetween(document.getElementById('nivel')?.value, 1, 11)
+  level = integerBetween(document.getElementById('nivel')?.value, 1, 11),
+  classe = document.getElementById('classe')?.value
 ) {
-  const safeLevel = integerBetween(level, 1, 11);
-  const entries = pericias.map(([name]) => ({
-    name,
-    degree: Object.prototype.hasOwnProperty.call(skillDegreeSteps, degrees[name])
-      ? degrees[name]
-      : 'Sem Domínio',
-    step: skillDegreeSteps[degrees[name]] || 0
-  }));
-  const trainedCount = entries.filter(entry => entry.step >= skillDegreeSteps.Praticante).length;
-  const initialUsed = Math.min(trainedCount, INITIAL_PRACTITIONER_SKILLS);
-  const advancesEarned = getSkillAdvancesForLevel(safeLevel);
-  const advancesUsed = (
-    Math.max(0, trainedCount - INITIAL_PRACTITIONER_SKILLS)
-    + entries.reduce((total, entry) => total + Math.max(0, entry.step - skillDegreeSteps.Praticante), 0)
-  );
-  const lockedExperienced = safeLevel < 6
-    ? entries.filter(entry => entry.step === skillDegreeSteps.Experiente).map(entry => entry.name)
-    : [];
-  const lockedMaster = safeLevel < 9
-    ? entries.filter(entry => entry.step === skillDegreeSteps.Mestre).map(entry => entry.name)
-    : [];
-  const excessAdvances = Math.max(0, advancesUsed - advancesEarned);
-
-  return {
-    level: safeLevel,
-    trainedCount,
-    initialUsed,
-    initialRemaining: Math.max(0, INITIAL_PRACTITIONER_SKILLS - initialUsed),
-    advancesEarned,
-    advancesUsed,
-    advancesAvailable: Math.max(0, advancesEarned - advancesUsed),
-    excessAdvances,
-    lockedExperienced,
-    lockedMaster,
-    incompatible: excessAdvances > 0 || lockedExperienced.length > 0 || lockedMaster.length > 0
-  };
+  return window.CronicasAlphaCharacterRules.analyzeSkills(degrees, level, classe);
 }
 
 function validateSkillDegreeChange(row, nextDegree) {
-  const select = row.querySelector('select');
-  const previousDegree = select.dataset.previousDegree || select.value || 'Sem Domínio';
-  const previousStep = skillDegreeSteps[previousDegree] || 0;
-  const nextStep = skillDegreeSteps[nextDegree];
-  if (nextStep === undefined) return { allowed: false, message: 'Escolha um grau de domínio reconhecido.' };
-
-  if (row.dataset.skillLegacy === 'true') {
-    return nextStep <= previousStep
-      ? { allowed: true }
-      : { allowed: false, message: `${row.dataset.skill} é um dado legado e não pode receber novos avanços.` };
-  }
-  if (nextStep <= previousStep) return { allowed: true };
-  if (nextStep - previousStep > 1) {
-    return { allowed: false, message: 'Cada avanço eleva a perícia em apenas um grau.' };
-  }
-
-  const level = integerBetween(document.getElementById('nivel')?.value, 1, 11);
-  if (nextStep > getMaximumSkillDegreeStep(level)) {
-    const requiredLevel = nextStep === skillDegreeSteps.Mestre ? 9 : 6;
-    return { allowed: false, message: `${nextDegree} fica disponível somente a partir do nível ${requiredLevel}.` };
-  }
-
-  const currentDegrees = getOfficialSkillDegrees();
-  currentDegrees[row.dataset.skill] = previousDegree;
-  const current = analyzeSkillDistribution(currentDegrees, level);
-  if (current.incompatible) {
-    return { allowed: false, message: 'Corrija primeiro a distribuição incompatível antes de aplicar novos avanços.' };
-  }
-
-  const candidateDegrees = { ...currentDegrees };
-  candidateDegrees[row.dataset.skill] = nextDegree;
-  const candidate = analyzeSkillDistribution(candidateDegrees, level);
-  if (candidate.advancesUsed > candidate.advancesEarned) {
-    return {
-      allowed: false,
-      message: level < 3 && candidate.trainedCount > INITIAL_PRACTITIONER_SKILLS
-        ? 'No nível 1, apenas 6 perícias podem começar como Praticante.'
-        : 'Não há avanços de domínio disponíveis para esta melhoria.'
-    };
-  }
-  return { allowed: true };
+  const degrees = getOfficialSkillDegrees();
+  degrees[row.dataset.skill] = row.querySelector('select').dataset.previousDegree || degrees[row.dataset.skill];
+  return window.CronicasAlphaCharacterRules.changeSkill({
+    fields: {classe:document.getElementById('classe').value,nivel:document.getElementById('nivel').value},
+    skills:degrees,statisticsMode:state.statisticsMode
+  },row.dataset.skill,nextDegree);
 }
 
 function updateSkillSelectAvailability(analysis = analyzeSkillDistribution()) {
@@ -5972,6 +5741,7 @@ function updateAttributeButtons() {
   const level = integerBetween(document.getElementById('nivel').value, 1, 11);
   const maximum = getAttributeMaximum(level);
   const used = getInitialAttributePointsUsed();
+  const budget = window.CronicasAlphaCharacterRules.progression(level).attributePoints;
 
   document.querySelectorAll('.attribute-step').forEach(button => {
     const input = document.getElementById(button.dataset.attribute);
@@ -5980,7 +5750,7 @@ function updateAttributeButtons() {
     const apexUsedByAnotherAttribute = level === 11 && value === 5 && Boolean(getApexAttribute(input.id));
 
     if (step < 0) button.disabled = value <= 1;
-    if (step > 0) button.disabled = value >= maximum || apexUsedByAnotherAttribute || (level === 1 && used >= 1);
+    if (step > 0) button.disabled = value >= maximum || apexUsedByAnotherAttribute || (!window.CronicasAlphaCharacterRules.custom(state) && used >= budget);
   });
 }
 
@@ -5996,6 +5766,14 @@ function getAttributeLabel(id) {
 }
 
 function commitAttributeValue(input, nextValue, trigger) {
+  const current = Number(input.dataset.lastValidValue || input.value);
+  const budget = window.CronicasAlphaCharacterRules.progression(numberValue('nivel')).attributePoints;
+  const used = getInitialAttributePointsUsed() - Math.max(0,numberValue(input.id)-1) + Math.max(0,Number(nextValue)-1);
+  if (Number(nextValue)>current && used>budget && !window.CronicasAlphaCharacterRules.custom(state)) {
+    input.value = current;
+    showNotification('Não há pontos de atributo disponíveis. A distribuição anterior foi preservada.','warning');
+    return;
+  }
   input.value = integerBetween(nextValue, 1, getAttributeMaximum());
   input.dataset.lastValidValue = input.value;
   updateAttributePointsUI();
@@ -6019,7 +5797,7 @@ function trySetAttribute(input, nextValue) {
     return false;
   }
 
-  if (level === 1 && getInitialAttributePointsUsed() > 1) {
+  if (Number(input.value)>oldValue && getInitialAttributePointsUsed() > window.CronicasAlphaCharacterRules.progression(level).attributePoints && !window.CronicasAlphaCharacterRules.custom(state)) {
     input.value = oldValue;
     updateAttributePointsUI('No nível 1, você possui apenas 1 ponto adicional para distribuir.');
     return false;
@@ -6602,7 +6380,7 @@ const EQUIPMENT_MODIFICATION_CATALOG = [
   { id: 'carregador-ampliado', name: 'Carregador Ampliado', compatibility: 'Arma de fogo compatível', effect: 'Aumenta em 50% a quantidade de disparos realizados antes de uma recarga.', compatibleTags: ['magazine-compatible'] },
   { id: 'reforco-interno', name: 'Reforço Interno', compatibility: 'Proteção leve ou pesada', effect: 'Concede +1 de Defesa.', compatibleTags: ['protection-light', 'protection-heavy'] },
   { id: 'ajuste-flexivel', name: 'Ajuste Flexível', compatibility: 'Proteção leve', effect: 'Concede +1 em testes de Reflexos.', compatibleTags: ['protection-light'] },
-  { id: 'bolsos-adicionais', name: 'Bolsos Adicionais', compatibility: 'Proteção leve ou pesada', effect: 'Concede +1 espaço no inventário.', compatibleTags: ['protection-light', 'protection-heavy'] },
+  { id: 'bolsos-adicionais', name: 'Bolsos Adicionais', compatibility: 'Proteção leve ou pesada', effect: 'Concede +1 espaço de capacidade no inventário. Não ocupa espaço adicional. Preço: 60 Totalis.', compatibleTags: ['protection-light', 'protection-heavy'] },
   { id: 'revestimento-filtrante', name: 'Revestimento Filtrante', compatibility: 'Proteção leve ou pesada', effect: 'Concede +2 em testes de Vigor contra fumaça, gases e substâncias inaláveis.', compatibleTags: ['protection-light', 'protection-heavy'] },
   { id: 'borda-reforcada', name: 'Borda Reforçada', compatibility: 'Escudo', effect: 'Aumenta de +2 para +3 o bônus recebido no contra-ataque do escudo.', compatibleTags: ['shield'] }
 ];
@@ -7265,6 +7043,7 @@ function openEquipmentDetails(equipment, groupId) {
 
 function buildOfficialEquipmentDescription(equipment) {
   return [
+    equipment.id === 'general-backpack' ? 'Preço: 60 Totalis. Espaços: 0. Bônus de capacidade: +2.' : '',
     equipment.bonus ? `BÔNUS\n${equipment.bonus}` : '',
     equipment.effect ? `EFEITO\n${equipment.effect}` : '',
     equipment.rule ? `${String(equipment.ruleLabel || 'REGRA ADICIONAL').toLocaleUpperCase('pt-BR')}\n${equipment.rule}` : ''
@@ -8018,8 +7797,19 @@ function syncClassAbility() {
   document.querySelectorAll('.automatic-class-ability').forEach(card => card.remove());
   const className = document.getElementById('classe').value;
   const level = integerBetween(document.getElementById('nivel').value, 1, 11);
+  if (!window.CronicasAlphaCharacterRules.custom(state)) {
+    const required = window.CronicasAlphaCharacterRules.required[className];
+    const row = [...document.querySelectorAll('#listaPericias .skill-row')].find(row=>row.dataset.skill===required);
+    if (row && !(skillDegreeSteps[row.querySelector('select').value]>0)) {
+      row.querySelector('select').value='Praticante';
+      row.querySelector('select').dataset.previousDegree='Praticante';
+      state.skills[required]='Praticante';
+      updateSkillBonus(row);
+    }
+  }
+  updateSkillProgressionUI();
   migrateLegacyGuardianAutomaticFavorite(className);
-  getClassOfficialAbilities(className)
+  if (!window.CronicasAlphaCharacterRules.custom(state)) getClassOfficialAbilities(className)
     .filter(ability => integerBetween(ability.nivel, 1, 11) <= level)
     .forEach(ability => addAutomaticClassAbility(className, ability));
   renderClassReference(className, level);
@@ -8915,17 +8705,16 @@ function validateImportedSheet(imported) {
   normalizeNumberField('nivel', 1, 11, 1, true);
   const level = integerBetween(normalized.fields.nivel, 1, 11);
   const attributeMaximum = level === 11 ? 6 : 5;
-  ATTRIBUTE_IDS.forEach(id => normalizeNumberField(id, 1, attributeMaximum, 1, true));
-  if (level === 11) {
-    let apexFound = false;
-    ATTRIBUTE_IDS.forEach(id => {
-      if (Number(normalized.fields[id]) !== 6) return;
-      if (!apexFound) apexFound = true;
-      else {
-        normalized.fields[id] = '5';
-        corrections.push(`${fieldLabels[id]} foi reduzido para 5 porque o Ápice do Nexo já estava aplicado a outro atributo.`);
-      }
-    });
+  // Preserve valid legacy distributions; importing must not spend or remove points.
+  ATTRIBUTE_IDS.forEach(id => {
+    const value = Number(normalized.fields[id]);
+    if (!Number.isSafeInteger(value) || value < 1) normalizeNumberField(id, 1, Number.MAX_SAFE_INTEGER, 1, true);
+  });
+  const points = ATTRIBUTE_IDS.reduce((sum,id)=>sum+Math.max(0,Number(normalized.fields[id]||1)-1),0);
+  if (points > window.CronicasAlphaCharacterRules.progression(level).attributePoints ||
+      ATTRIBUTE_IDS.some(id=>Number(normalized.fields[id])>attributeMaximum) ||
+      ATTRIBUTE_IDS.filter(id=>Number(normalized.fields[id])===6).length>1) {
+    corrections.push('Distribuição antiga de atributos preservada; revise os pontos e limites com o mestre.');
   }
 
   const validClasses = new Set(['', ...Object.keys(classDefinitions)]);
@@ -8956,9 +8745,9 @@ function validateImportedSheet(imported) {
   }
 
   const listSchemas = [
-    ['equipment', ['nome', 'tipo', 'dano', 'alcance', 'municao', 'modificacoes', 'descricao'], 'equipamento'],
+    ['equipment', ['nome', 'tipo', 'dano', 'alcance', 'municao', 'modificacoes', 'descricao', 'quantidade', 'espacos', 'alphaEquipmentKind'], 'equipamento'],
     ['abilities', ['nome', 'nivel', 'custo', 'acao', 'frequencia', 'alcance', 'duracao', 'efeito'], 'habilidade'],
-    ['manifestations', ['nome', 'custo', 'acao', 'alcance', 'alvo', 'duracao', 'teste', 'tipo', 'descricao', 'efeito', 'limitacoes'], 'Manifestação']
+    ['manifestations', ['alphaManifestationKind', 'nome', 'custo', 'acao', 'alcance', 'alvo', 'duracao', 'teste', 'tipo', 'descricao', 'efeito', 'limitacoes'], 'Manifestação']
   ];
 
   if (normalized.coyoteEyes) listSchemas.push(['confidentManifestations', listSchemas[2][1], 'Manifestação']);
@@ -9714,7 +9503,7 @@ window.CronicasCombatRules = Object.freeze({
  skills: () => pericias.map(([name, attribute]) => ({ name, attribute, field: ATTRIBUTE_IDS.find(id => getAttributeLabel(id) === attribute) })),
  bonus: degree => graus[degree] ?? 0,
  defense: calculateCharacterDefense,
- abilities: character => getClassOfficialAbilities(character.fields?.classe).filter(item => Number(item.nivel || 1) <= Number(character.fields?.nivel || 1)),
+ abilities: character => window.CronicasAlphaCharacterRules.custom(character) ? [] : getClassOfficialAbilities(character.fields?.classe).filter(item => Number(item.nivel || 1) <= Number(character.fields?.nivel || 1)),
  openOwn: async (id, onlineId) => {
    await window.CharacterStorage.refresh();
    if (!readStoredCharacter(id)) {

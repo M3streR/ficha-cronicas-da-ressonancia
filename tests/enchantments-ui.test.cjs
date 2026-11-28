@@ -43,22 +43,22 @@ const server = http.createServer(async (request, response) => {
     });
     const modal = page.locator('#appModal');
     assert.match(await modal.innerText(), /0\/3/);
-    async function add(name, principle='Estrutura') {
+    async function add(name, principle='Juvérion') {
       await modal.getByRole('button',{name:'+ Adicionar Encantamento',exact:true}).click();
       await modal.locator('[name="name"]').fill(name);
       await modal.locator('[name="principle"]').selectOption(principle);
-      await modal.locator('[name="action"]').fill('Reforçar');
+      await modal.locator('[name="action"]').selectOption('Reforçar');
       await modal.locator('[name="description"]').fill('Primeiro parágrafo.\n\nSegundo parágrafo.');
       await modal.getByRole('button',{name:'Salvar Encantamento',exact:true}).click();
       await page.waitForFunction(()=>!CharacterStorage.isPending());
     }
     await add('Selo dourado');
-    await add('Selo vermelho','Ruptura');
-    await add('Selo mental','Psique');
+    await add('Selo vermelho','Livraris');
+    await add('Selo mental','Mitheriun');
     assert.match(await modal.innerText(), /3\/3/);
     assert.equal(await modal.getByRole('button',{name:'+ Adicionar Encantamento',exact:true}).isDisabled(),true);
     await modal.locator('summary').first().click();
-    assert.match(await modal.innerText(), /Estrutura \+ Reforçar \+ Arma/);
+    assert.match(await modal.innerText(), /Juvérion \+ Reforçar \+ Assinatura/);
     await modal.getByRole('button',{name:'Editar',exact:true}).first().click();
     await modal.locator('[name="name"]').fill('Não salvar');
     await page.locator('#modalClose').click();
@@ -78,12 +78,12 @@ const server = http.createServer(async (request, response) => {
     assert.equal(await modal.locator('.enchantment-card').count(),2);
 
     await modal.getByRole('button',{name:'+ Adicionar Encantamento',exact:true}).click();
-    await modal.locator('[name="name"]').fill('Selo de alvo personalizado');
-    await modal.locator('[name="action"]').fill('Conectar');
-    await modal.locator('[name="target"]').selectOption('Personalizado');
-    await modal.locator('[name="customTarget"]').fill('Objeto especial');
+    await modal.locator('[name="name"]').fill('Selo de fórmula Alpha');
+    await modal.locator('[name="principle"]').selectOption('Mitheriun');
+    await modal.locator('[name="action"]').selectOption('Velar');
+    await modal.locator('[name="target"]').selectOption('Proteção');
     await modal.locator('[name="description"]').fill('Descrição livre');
-    assert.match(await modal.innerText(), /Estrutura \+ Conectar \+ Objeto especial/);
+    assert.match(await modal.innerText(), /Mitheriun \+ Velar \+ Proteção/);
     // Storage failure retains draft and previous character.
     await page.evaluate(() => {
       window.savedWriterForEnchantmentsTest=writeStoredCharacter;
@@ -92,7 +92,7 @@ const server = http.createServer(async (request, response) => {
     await modal.getByRole('button',{name:'Salvar Encantamento',exact:true}).click();
       await page.waitForFunction(()=>!CharacterStorage.isPending());
     assert.match(await modal.locator('[role="alert"]').innerText(),/rascunho.*preservado/i);
-    assert.equal(await modal.locator('[name="name"]').inputValue(),'Selo de alvo personalizado');
+    assert.equal(await modal.locator('[name="name"]').inputValue(),'Selo de fórmula Alpha');
     await page.evaluate(() => { writeStoredCharacter=window.savedWriterForEnchantmentsTest; });
     // Another confirmed version during editing does not get silently replaced.
     await page.evaluate(() => { state.enchantments[0].name='Alterado externamente'; });

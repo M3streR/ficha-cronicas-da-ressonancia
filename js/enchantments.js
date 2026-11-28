@@ -1,25 +1,36 @@
 (function (global) {
   'use strict';
-  const principles = Object.freeze({ Estrutura: '#D4AF37', Ruptura: '#DC4545', Psique: '#9B65E8', Fluxo: '#43B878', Vínculo: '#4285E9' });
-  const targets = ['Arma', 'Proteção', 'Assinatura', 'Personalizado'];
+  const principles = Object.freeze({ Juvérion: '#D4AF37', Livraris: '#DC4545', Mitheriun: '#9B65E8', Hamyria: '#43B878', Criathis: '#4285E9' });
+  const meanings = Object.freeze({ Juvérion: 'Justiça', Livraris: 'Liberdade', Mitheriun: 'Mistério', Hamyria: 'Harmonia', Criathis: 'Criatividade' });
+  const legacyPrinciples = Object.freeze({ Estrutura: '#D4AF37', Ruptura: '#DC4545', Psique: '#9B65E8', Fluxo: '#43B878', Vínculo: '#4285E9' });
+  const universalVerbs = Object.freeze(['Aprimorar', 'Fortalecer', 'Reforçar', 'Prolongar', 'Estender', 'Agilizar']);
+  const exclusiveVerbs = Object.freeze({
+    Juvérion: Object.freeze(['Retribuir', 'Compensar']), Livraris: Object.freeze(['Desprender', 'Flexibilizar']),
+    Mitheriun: Object.freeze(['Velar', 'Perscrutar']), Hamyria: Object.freeze(['Sintonizar', 'Estabilizar']),
+    Criathis: Object.freeze(['Adaptar', 'Reconfigurar'])
+  });
+  const targets = Object.freeze(['Assinatura', 'Arma', 'Proteção']);
+  const verbs = principle => Object.hasOwn(principles, principle) ? [...universalVerbs, ...exclusiveVerbs[principle]] : [];
+  const isCurrentFormula = item => Object.hasOwn(principles, item.principle) && verbs(item.principle).includes(item.action) && targets.includes(item.target);
   const copy = value => JSON.parse(JSON.stringify(value));
-  function validate(list) {
+  function validate(list, { strictFormula = false } = {}) {
     if (list === undefined) return [];
     if (!Array.isArray(list) || list.length > 3) throw new Error('Encantamentos devem ser uma lista com no máximo três registros.');
     const ids = new Set();
     return list.map(item => {
       if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Registro de Encantamento inválido.');
-      const result = {};
+      const result = copy(item);
       for (const key of ['id', 'name', 'principle', 'grade', 'action', 'target', 'customTarget', 'description']) {
         const value = item[key] ?? (key === 'customTarget' ? '' : null);
         if (typeof value !== 'string') throw new Error('Os campos do Encantamento devem conter texto.');
-        result[key] = key === 'description' ? value : value.trim();
+        result[key] = value;
       }
-      if (!result.id || ids.has(result.id) || !result.name || !result.action || !result.description.trim()
-        || !Object.hasOwn(principles, result.principle) || !['I', 'II', 'III'].includes(result.grade)
-        || !targets.includes(result.target) || (result.target === 'Personalizado' && !result.customTarget)) {
-        throw new Error('Preencha nome, Princípio, Grau, Ação, Alvo e descrição válidos, com identificadores únicos.');
+      if (!result.id.trim() || ids.has(result.id) || !result.name.trim() || !result.action.trim() || !result.description.trim()
+        || !result.principle.trim() || !['I', 'II', 'III'].includes(result.grade)
+        || ![...targets, 'Personalizado'].includes(result.target) || (result.target === 'Personalizado' && !result.customTarget.trim())) {
+        throw new Error('Preencha nome, Princípio, Grau, Verbo, Manifestação e descrição válidos, com identificadores únicos.');
       }
+      if (strictFormula && !isCurrentFormula(result)) throw new Error('Escolha um dos cinco Princípios, um Verbo disponível para ele e Assinatura, Arma ou Proteção como Manifestação.');
       ids.add(result.id);
       return result;
     });
@@ -71,7 +82,7 @@
     if (!items.length) content.append(node('p', 'Nenhum Encantamento registrado.'));
     items.forEach(item => {
       const card = node('details', '', 'enchantment-card');
-      card.style.setProperty('--principle-color', principles[item.principle]);
+      card.style.setProperty('--principle-color', principles[item.principle] || legacyPrinciples[item.principle] || '#9B65E8');
       const summary = node('summary');
       summary.append(node('strong', item.name), node('span', `${item.principle} · Grau ${item.grade}`, 'enchantment-meta'));
       const body = node('div', '', 'enchantment-body');
@@ -86,15 +97,25 @@
     if (!hooks.canEdit()) return;
     session.base = JSON.stringify(hooks.read());
     session.editId = item?.id || '';
-    session.draft = item ? copy(item) : { id: `enchantment-${crypto.randomUUID()}`, name: '', principle: 'Estrutura', grade: 'I', action: '', target: 'Arma', customTarget: '', description: '' };
+    session.draft = item ? copy(item) : { id: `enchantment-${crypto.randomUUID()}`, name: '', principle: 'Juvérion', grade: 'I', action: '', target: 'Assinatura', customTarget: '', description: '' };
     session.originalDraft = JSON.stringify(session.draft);
+    session.originalFormula = formula(session.draft);
     renderForm();
   }
   function renderForm() {
     const form = node('form', '', 'enchantment-form');
-    const fields = [ ['name', 'Nome do Encantamento'], ['principle', 'Princípio Primordial', Object.keys(principles)], ['grade', 'Grau', ['I', 'II', 'III']], ['action', 'Ação da fórmula'], ['target', 'Alvo', targets], ['customTarget', 'Alvo personalizado'], ['description', 'Descrição'] ];
+    const fields = [ ['name', 'Nome do Encantamento'], ['principle', 'Princípio Primordial', Object.keys(principles)], ['grade', 'Grau', ['I', 'II', 'III']], ['action', 'Verbo', []], ['target', 'Manifestação', targets], ['customTarget', 'Manifestação personalizada'], ['description', 'Descrição'] ];
     const preview = node('p', '', 'enchantment-formula'); preview.setAttribute('aria-live', 'polite');
     let first, customLabel;
+    const fillVerbs = (input, preserveStored) => {
+      input.replaceChildren();
+      const blank = node('option', 'Selecione um Verbo'); blank.value = ''; input.append(blank);
+      verbs(session.draft.principle).forEach(value => { const option = node('option', value); option.value = value; input.append(option); });
+      if (preserveStored && session.draft.action && !verbs(session.draft.principle).includes(session.draft.action)) {
+        const old = node('option', `${session.draft.action} (fórmula anterior)`); old.value = session.draft.action; input.append(old);
+      }
+      input.value = session.draft.action;
+    };
     const updatePreview = () => {
       preview.textContent = `Fórmula: ${formula(session.draft)}`;
       customLabel.hidden = session.draft.target !== 'Personalizado';
@@ -104,14 +125,32 @@
     fields.forEach(([key, labelText, options]) => {
       const label = node('label', labelText);
       const input = node(options ? 'select' : key === 'description' ? 'textarea' : 'input');
-      if (options) options.forEach(value => { const option = node('option', value); option.value = value; input.append(option); });
-      input.name = key; input.value = session.draft[key]; input.required = true;
+      if (options) {
+        options.forEach(value => { const option = node('option', key === 'principle' ? `${value} — ${meanings[value]}` : value); option.value = value; input.append(option); });
+        if (key !== 'action' && session.editId && !options.includes(session.draft[key])) {
+          const old = node('option', `${session.draft[key]} (fórmula anterior)`); old.value = session.draft[key]; input.append(old);
+        }
+      }
+      input.name = key;
+      if (key === 'action') fillVerbs(input, Boolean(session.editId));
+      else input.value = session.draft[key];
+      input.required = true;
       if (key === 'description') { input.rows = 7; label.className = 'enchantment-wide'; }
-      input.addEventListener('input', () => { session.draft[key] = input.value; updatePreview(); });
+      input.addEventListener('input', () => {
+        session.draft[key] = input.value;
+        if (key === 'principle') {
+          if (!verbs(session.draft.principle).includes(session.draft.action)) session.draft.action = '';
+          fillVerbs(form.elements.namedItem('action'), false);
+        }
+        updatePreview();
+      });
       label.append(input); form.append(label);
       if (key === 'customTarget') customLabel = label;
       if (!first) first = input;
     });
+    if (session.editId && !isCurrentFormula(session.draft)) {
+      form.append(node('p', 'Fórmula anterior preservada. Você pode atualizar manualmente Princípio, Verbo e Manifestação; nenhum efeito será convertido automaticamente.', 'enchantment-wide'));
+    }
     updatePreview();
     const actions = node('div', '', 'enchantment-actions enchantment-wide');
     const save = node('button', 'Salvar Encantamento', 'btn'); save.type = 'submit';
@@ -122,7 +161,7 @@
       try {
         if (!hooks.canEdit() || hooks.identity() !== session.identity) throw new Error('Assuma a edição desta ficha antes de salvar.');
         if (JSON.stringify(hooks.read()) !== session.base) throw new Error('Os Encantamentos mudaram durante a edição. Seu texto foi preservado; cancele e revise a lista atual antes de salvar.');
-        const item = validate([session.draft])[0];
+        const item = validate([session.draft], { strictFormula: !session.editId || formula(session.draft) !== session.originalFormula })[0];
         const current = hooks.read();
         const next = session.editId ? current.map(value => value.id === session.editId ? item : value) : [...current, item];
         if (!await hooks.commit(validate(next))) throw new Error('Não foi possível salvar. O rascunho foi preservado.');
@@ -150,7 +189,7 @@
     event.preventDefault();
     event.returnValue = '';
   });
-  global.Enchantments = Object.freeze({ validate, formula, principles, configure: value => { hooks = value; }, open() {
+  global.Enchantments = Object.freeze({ validate, formula, principles, meanings, universalVerbs, exclusiveVerbs, verbs, targets, isCurrentFormula, configure: value => { hooks = value; }, open() {
     if (session) {
       if (changed()) { confirmDiscard(() => { session = { identity: hooks.identity(), draft: null }; list(); }); return; }
     }

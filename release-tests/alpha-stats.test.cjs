@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const context = vm.createContext({console});
 context.window=context; context.globalThis=context;
-for (const name of ['alpha-stats.js','rules.js','runtime.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,'..',name),'utf8'),context);
+for (const name of ['alpha-stats.js','alpha-character-rules.js','alpha-class-abilities.js','rules.js','runtime.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,'..',name),'utf8'),context);
 const stats=context.CronicasAlphaStats, model=context.FichaV2Model;
 const examples=[
  ['Vanguarda',33,19,24,12,13],

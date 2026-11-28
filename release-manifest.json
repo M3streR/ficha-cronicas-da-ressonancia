@@ -75,7 +75,7 @@
     },
     {
       "file": "engine-theme.css",
-      "sha256": "d64bea755fb0150bf17457631ff64e28bf67a2ef43a7539e9f9b8a0e125c2845"
+      "sha256": "ad9143c5828c27f826a709aa07d830db7acc7354ed934f4138a4add6385db9af"
     },
     {
       "file": "engine/assets/corner-mirrored.svg",
@@ -119,7 +119,7 @@
     },
     {
       "file": "engine/css/chronicles-online-combat.css",
-      "sha256": "69cef45ea964ba4a168ce806bed8da6aedd89fba1aec6c5743619c1afc87d7f5"
+      "sha256": "d1b25a7cce7340a29e07585393866f9d640912b2a2fec93b74ff5ad8f59e26ec"
     },
     {
       "file": "engine/css/chronicles-online.css",
@@ -163,11 +163,11 @@
     },
     {
       "file": "engine/engine-adapter.js",
-      "sha256": "0ecac8a7a03187a277a235cec8d248382a410a7993839538a1e2405c837b4622"
+      "sha256": "42a1c8e2677d576ef03fe7cdc04f6557ad2ce3e75e9df9d0509b59f292e7bab9"
     },
     {
       "file": "engine/engine-theme.css",
-      "sha256": "b867c4e8208f89dd35eba8d9d5cc46efb3e9193e7878b1fab91b7b63a9e264b1"
+      "sha256": "dec22b221abf7aac5f855b21630e8a9a58a529511c8fa0d4afd6fb2a45c1dcf3"
     },
     {
       "file": "engine/gold-theme.css",
@@ -175,11 +175,11 @@
     },
     {
       "file": "engine/index.html",
-      "sha256": "93ce786c8ca2067dfa17db83c80d99709d183e8b342998e2a3212c39ed49af39"
+      "sha256": "6207e8ba62426532decaf9a0750a634d66b809d1a4ba7e6879c53a2f19cba160"
     },
     {
       "file": "engine/js/character-edit-authority.js",
-      "sha256": "8ca28f69d6e4af8a228f6b0ed08d69d74cb754d3f13331bfc8f9394120007ea9"
+      "sha256": "ae2d3c7121ff5e9cade28a6ec55dced09a39f9066996634c021da10fdb15e9db"
     },
     {
       "file": "engine/js/character-storage.js",
@@ -191,7 +191,7 @@
     },
     {
       "file": "engine/js/chronicles-collaboration.js",
-      "sha256": "0b35f3c900b103896f59a5727e7d46fa3bb331d11a6a3b0dc7e5da98e5c45442"
+      "sha256": "a3fef5a9a68973acc0bb389b4a153a6d204d30da41708f4d478dcb81b54a5ebd"
     },
     {
       "file": "engine/js/chronicles-free-rolls.js",
@@ -199,11 +199,11 @@
     },
     {
       "file": "engine/js/chronicles-online-combat.js",
-      "sha256": "44f6cbfa5a781cc824a3f0d45fb2b34fa3ac32dbca321abdc1ae3c17367c7cbb"
+      "sha256": "00b98d3459bfd3638d94df46d756ae377f241882f12b5514294dcefd4fc3b7ac"
     },
     {
       "file": "engine/js/chronicles-online-rolls.js",
-      "sha256": "9043ae8a4a933d3da4dcd13f08b7faa4ab2066be8f14e34ef6fe4dd39994499f"
+      "sha256": "0cddbd19c5d505a3aeb6afbe6c630d3335756d72a7603515abc69ed9b4f34da2"
     },
     {
       "file": "engine/js/chronicles-online.js",
@@ -215,11 +215,11 @@
     },
     {
       "file": "engine/js/chronicles-storage.js",
-      "sha256": "cd9f0b601efccea401b9a00bb65870b5b3f9c496fa595022d165526174320977"
+      "sha256": "a32aeda4cb7ae91c6e0f1411921cf48f6327312b9f33ef2dad714b805c0d93b3"
     },
     {
       "file": "engine/js/confrontations.js",
-      "sha256": "361a57b9b9df23e264393f8b01fc47338cdd4528aa16e2fe5fb33afcd84a7bc6"
+      "sha256": "799858ccfa5aca21ad52dd49117004b0fbbe4f962fb5373d8e729c9c36cbb75c"
     },
     {
       "file": "engine/js/coyote-eyes.js",
@@ -227,7 +227,7 @@
     },
     {
       "file": "engine/js/enchantments.js",
-      "sha256": "5cdf1d0bf586ea61070f4c4fa8d2d1ec7f237928ce66294a3ee260ea287496ac"
+      "sha256": "bf732d9720e895e6dfdb7d25d8799ab4e9915a8db066fe93d73641a718dda3bf"
     },
     {
       "file": "engine/js/gold-generation.js",
@@ -243,7 +243,7 @@
     },
     {
       "file": "engine/js/master-shield.js",
-      "sha256": "d7fb4729f7bb94da838947748397826b363e38f6a587610d94f6feca823b586d"
+      "sha256": "8c304963fe0e539790c06302b41a635523449ad10be1d063596d7c87c62bdc75"
     },
     {
       "file": "engine/js/roll-history-view.js",
@@ -251,7 +251,7 @@
     },
     {
       "file": "engine/js/roll-history.js",
-      "sha256": "c4f946a013f975b635b4a1ec214dcba897e334c1e975dbe6b1988f562dce0ac4"
+      "sha256": "98b1858ca1d3016c2693a9fc5645176f86cb098e6f8aaeebf6262bcef5570e70"
     },
     {
       "file": "engine/mobile.css",
@@ -271,7 +271,7 @@
     },
     {
       "file": "engine/script.js",
-      "sha256": "e50d048b0c895eeb8d61a9ed247288843eae49b6bb8f1f02daa4ac558d007e89"
+      "sha256": "0c0462242c2179d5abf37bbbd4a1a43a525ec87e5b5f486c1eaee1f89db89241"
     },
     {
       "file": "engine/style.css",
@@ -279,15 +279,15 @@
     },
     {
       "file": "ficha.css",
-      "sha256": "e1ff63c330cb95ef6675c89c4581fefbe0139bf464af00301250967fb50941cd"
+      "sha256": "bc0dab30b284545711cf34736b35da2713497cabdbb6ee71fdd7862220dc9bc7"
     },
     {
       "file": "ficha.html",
-      "sha256": "d4c700e63ffcb4cea374ec1e19101b81389ac4b1488f2d9f27f446fe447dff37"
+      "sha256": "fade7669ea1c0c4d0aea3fed2e2d7e610cf8da5840af8dfa32682d5f8f1ae3b7"
     },
     {
       "file": "ficha.js",
-      "sha256": "7d9f92105acce646e8f3ad094437ef204574df21e388b4928088c40e7a3b38d7"
+      "sha256": "7cb8e3490c22a6089e3af9a6936d1c956d93eb745ae6a5e33496102a80c62c07"
     },
     {
       "file": "general-mobile.css",
@@ -307,15 +307,15 @@
     },
     {
       "file": "index.html",
-      "sha256": "2a515ea2f66787e7f83cedbe3a7895b2ba6c2a035cc0c388c1b57c2785fd2fd1"
+      "sha256": "777b3c7f6ed7423b2d61ee594ad0b0fbc76936009f26f393c5bab089c67971ff"
     },
     {
       "file": "integration.js",
-      "sha256": "15361de4a217e2f88f5c9bbae28c5e08586e86b74433c9e5485b46167ab0e827"
+      "sha256": "5b8d9d1a726763f069a6da63207a45a319b4fa25dfdfc43fd9669dad131d67fe"
     },
     {
       "file": "manager-page.js",
-      "sha256": "0feea433288f404b092b4eafcfd1a9f21861560244287b9a633f275a3cbe9201"
+      "sha256": "ec8ec6571b7fc55942ef4da9c98e2c58d649c4986069212336dd3ee4cdfb8369"
     },
     {
       "file": "manager-ui/assets/characters-scene.svg",
@@ -343,7 +343,7 @@
     },
     {
       "file": "manager-ui/theme.css",
-      "sha256": "bade74088d8a735885ef71fa8160f8eb3456afa1c36e0337b18fcfa92058147c"
+      "sha256": "1ce04f079b5540a6a7a7f649836af0b9eb379ca2e0e7a83c5818cfa7bd713dfa"
     },
     {
       "file": "mobile.css",
@@ -359,7 +359,7 @@
     },
     {
       "file": "navigation-effects.js",
-      "sha256": "7f43558f34964d897ffbafd492f286927ba1e857595f87ac40758d7dc962e914"
+      "sha256": "3dc04eb38371e73bde252c8073e1d47350beb35f8e284277053ccd87650a3338"
     },
     {
       "file": "offline-auth.js",
@@ -375,7 +375,7 @@
     },
     {
       "file": "portrait-obs/overlay.css",
-      "sha256": "b11259bdf138077c66bca787db67f25fc4a2cf732b4c51dacdab86c05fedbc40"
+      "sha256": "683433c84e63c6997de876fd04924d6b358c83c0f627476689cc2a72e70c01b3"
     },
     {
       "file": "portrait-obs/overlay.js",
@@ -391,7 +391,7 @@
     },
     {
       "file": "portrait-obs/remote.html",
-      "sha256": "863dc26f7c1b34e09b6e7ce285bb0640ace12b944e78a214caea4b26f3db6d9b"
+      "sha256": "6a758b5ae1c2d45f84de687acbd62413bb1b0368e788cfb2b4299a6fab2b76ad"
     },
     {
       "file": "portrait-obs/sync.js",
@@ -407,11 +407,11 @@
     },
     {
       "file": "rules.js",
-      "sha256": "3cb531d6e9cfe292b6781a99f71d399b99407937a896e2cb016e48fb0e439be3"
+      "sha256": "d208496e6f8e315b4e92d51e54e35a0ab0ed64b20e66511299e2e2fa1f11bc6e"
     },
     {
       "file": "runtime.js",
-      "sha256": "7aa614ab9931d452a68d9fb7a6b30a9a17d499e00f3e48c3434a3992beb9e8c1"
+      "sha256": "424ae854c4e54e0b9a66c74d64f9db19f0d945dcee23aa7dfb4f1cfc4b2d2bb3"
     },
     {
       "file": "secret-codes.css",
@@ -432,6 +432,30 @@
     {
       "file": "portrait-obs/portrait-servidor-local.zip",
       "sha256": "5a1c2727f9d4238e7b5bf868a684da2d75b8006b34b40efbd0a8ff9e07bc69eb"
+    },
+    {
+      "file": "alpha-stats.js",
+      "sha256": "e8dd0718b88ef6f3b27eebecdc9668c774b915cd6ca6f20e747ab2a48fb88b18"
+    },
+    {
+      "file": "alpha-character-rules.js",
+      "sha256": "603e1b62134a790331eb960cd7651e5ed4921487b7431b10c7c61a91e673d59b"
+    },
+    {
+      "file": "alpha-class-abilities.js",
+      "sha256": "97696d7c832d00f96e1ff9b5b601912eeb023f61c551c73134a52e6212da8e6d"
+    },
+    {
+      "file": "alpha-character-ui.js",
+      "sha256": "5c15171f51c138a9a17901321443aa7accb5cd98b33aaf22a975551a45c9eda9"
+    },
+    {
+      "file": "alpha-character-sheet-ui.js",
+      "sha256": "911aee7d3aaf39c7306ea6a3b01e44c8c23dbfbc51ede2e12c222e52e9e964e6"
+    },
+    {
+      "file": "alpha-character-ui.css",
+      "sha256": "c0718d91431b369c56b613ecee845e5eaa0d653cd14dd5defe739e0e469d3be7"
     }
   ]
 }

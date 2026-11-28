@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark"><title>Crônicas da Ressonância · Ficha 2.0 — protótipo</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="ficha.css?v=woff2"><script src="alpha-stats.js?v=alpha-2" defer></script><script src="rules.js?v=alpha-2-stats" defer></script><script src="runtime.js?v=alpha-2-stats" defer></script><script src="storage.js" defer></script><script src="integration.js?v=2026-11-14-otimizacao" defer></script><script src="ficha.js?v=alpha-2-stats" defer></script>
+  <link rel="stylesheet" href="ficha.css?v=woff2"><script src="alpha-stats.js?v=alpha-2" defer></script><script src="alpha-character-rules.js?v=alpha-2-02" defer></script><script src="alpha-class-abilities.js?v=alpha-2-02" defer></script><script src="rules.js?v=alpha-2-02" defer></script><script src="runtime.js?v=alpha-2-02" defer></script><script src="storage.js" defer></script><script src="integration.js?v=2026-11-14-otimizacao" defer></script><script src="ficha.js?v=alpha-2-02" defer></script>
   <link rel="stylesheet" href="quick-dice.css"><script src="quick-dice-portal.js" defer></script><link rel="stylesheet" href="portrait-obs/panel.css"><script src="portrait-obs/cloud-sync.js" defer></script><script src="portrait-obs/sync.js" defer></script><script src="portrait-obs/panel.js" defer></script>
   <link rel="stylesheet" href="mobile.css"><script src="mobile.js" defer></script>
   <link rel="stylesheet" href="general-mobile.css"><script src="general-mobile.js" defer></script>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="gold-theme.css">
   <link rel="stylesheet" href="general-refinement.css">
   <link rel="stylesheet" href="navigation-effects.css"><script src="navigation-effects.js?v=performance-preview" defer></script>
-</head>
+<link rel="stylesheet" href="alpha-character-ui.css?v=alpha-2-02-compact4"><script src="alpha-character-sheet-ui.js?v=alpha-2-02" defer></script></head>
 <body data-screen="sheet">
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
@@ -76,7 +76,7 @@
                 <label class="field wide field-casting"><svg aria-hidden="true"><use href="#i-resonance"/></svg><span>Forma de Conjuração</span><input placeholder="Como o poder se manifesta" aria-label="Forma de Conjuração"></label>
               </form>
             </section>
-            <section class="panel skills" aria-labelledby="skills-title"><h2 class="section-title" id="skills-title"><svg><use href="#i-swords"/></svg><span>Perícias</span><i aria-hidden="true"></i></h2><div class="skills-tools"><input id="skill-search" type="search" placeholder="Buscar perícia" aria-label="Buscar perícia"><button id="skill-clear" type="button" aria-label="Limpar busca de perícias" disabled>×</button><select id="skill-filter" aria-label="Filtrar perícias"><option value="all">Todas</option><option value="trained">Com domínio</option></select><select id="skill-attribute-filter" aria-label="Filtrar perícias por atributo"><option value="all">Todos os atributos</option><option>Força</option><option>Vigor</option><option>Agilidade</option><option>Intelecto</option><option>Presença</option></select></div><output id="skill-roll-result" class="skill-roll-result" role="status" aria-live="polite" aria-atomic="true" hidden></output><p class="rule-summary" id="skill-filter-count"></p><p class="rule-summary" id="skill-status"></p><div class="skill-heading" aria-hidden="true"><span>Perícia</span><span>Graus</span><span>Bônus</span></div><div id="skills" class="skill-list"></div></section>
+            <section class="panel skills" aria-labelledby="skills-title"><h2 class="section-title" id="skills-title"><svg><use href="#i-swords"/></svg><span>Perícias</span><i aria-hidden="true"></i></h2><div class="skills-tools"><input id="skill-search" type="search" placeholder="Buscar perícia" aria-label="Buscar perícia"><button id="skill-clear" type="button" aria-label="Limpar busca de perícias" disabled>×</button><select id="skill-filter" aria-label="Filtrar perícias"><option value="all">Todas</option><option value="trained">Com domínio</option></select><select id="skill-attribute-filter" aria-label="Filtrar perícias por atributo"><option value="all">Todos os atributos</option><option>Força</option><option>Vigor</option><option>Agilidade</option><option>Intelecto</option><option>Presença</option></select></div><output id="skill-roll-result" class="skill-roll-result" role="status" aria-live="polite" aria-atomic="true" hidden></output><p class="rule-summary" id="skill-filter-count"></p><p class="rule-summary" id="skill-status"></p><div class="skill-heading" aria-hidden="true"><span>Perícia</span><span>Graus</span><span>Bônus</span></div><label class="alpha-profession">Profissão<input data-field="profissao" type="text" maxlength="160" placeholder="Informe a profissão"></label><div id="skills" class="skill-list"></div></section>
           </div>
         </div>
       </main>

@@ -140,6 +140,11 @@
           const item = node('div'); item.append(node('small','',title),node('b','',fields[key] ?? '—')); attributes.append(item);
         }
         body.append(attributes,identity);
+        if (global.CronicasAlphaCharacterRules && !global.CronicasAlphaCharacterRules.custom(snapshot)) {
+          const load = global.CronicasAlphaCharacterRules.inventory(snapshot);
+          const movement = load.movement === null ? 'Transporte impossível' : `Deslocamento ${load.movement} m · duas ações ${load.doubleMovement} m`;
+          body.append(node('p','alpha-progress-summary',`${load.occupied}/${load.capacity} Espaços · ${load.status}${load.unknown.length?' · itens pendentes':''} · ${movement}`));
+        }
         if (snapshot.goldGeneration?.active) body.append(node('p','combat-mode-badge','Geração de Ouro ativa'));
         if (snapshot.coyoteEyes?.active) body.append(node('p','combat-mode-badge','Modo Coyote ativo'));
         const reserved = new Set(['nome','classe','nivel','assinatura','tipoNexo','formaConjuracao','origem','afiliacao','forca','vigor','agilidade','intelecto','presenca','pvAtual','pvMax','pnAtual','pnMax','psAtual','psMax']);

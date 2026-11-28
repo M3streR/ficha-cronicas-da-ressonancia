@@ -1,0 +1,53 @@
+.alpha-warning{color:#e1b3c1}
+.alpha-inline-fields{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end}
+.alpha-inline-fields label,.alpha-profession{display:grid;gap:.4rem;flex:1 1 150px;min-width:0}
+.alpha-inline-fields input,.alpha-profession input{width:100%;box-sizing:border-box;min-height:44px}
+.alpha-item-total{padding:.65rem;color:#d5b5ef}
+.alpha-required-badge{display:block;color:#cfb0e6;font-size:.65rem;line-height:1.5}
+.alpha-required{border-left:2px solid #b78dd2}
+.alpha-manual-help{font-size:.8rem;line-height:1.6;color:#c8b2d7}
+.alpha-progress-summary{line-height:1.7;margin:.65rem 0;color:#d5b5ef;font-size:.9rem}
+
+.skills>.alpha-profession{flex:0 0 auto;margin:.5rem 0 .75rem;font-size:.85rem;gap:.35rem}
+.skills>.alpha-profession input{height:40px;min-height:40px;padding:.5rem .65rem;border:1px solid #82609666;background:#161525;border-radius:4px}
+.alpha-progress-summary{flex:0 0 auto}
+
+.alpha-inventory-header{position:relative;flex:0 0 auto;margin-left:auto;color:#dfc5ef}
+.alpha-inventory-header>summary{list-style:none;cursor:pointer;padding:.45rem .8rem;border:1px solid transparent;border-radius:4px;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alpha-inventory-header>summary::-webkit-details-marker{display:none}
+.alpha-inventory-header>summary:hover,.alpha-inventory-header[open]>summary{background:#ae87ca15;border-color:#ae87ca55}
+.alpha-inventory-header>summary:focus-visible{outline:2px solid #c7a1e3;outline-offset:3px}
+.alpha-inventory-header[data-load=overloaded]>summary{color:#e6c38b}
+.alpha-inventory-header[data-load=exceeded]>summary{color:#efabb9}
+.alpha-load-settings{position:absolute;z-index:15;top:calc(100% + .5rem);right:0;width:min(420px,calc(100vw - 56px));padding:1rem;border:1px solid #826096;background:#171324;box-shadow:0 12px 30px #0008;border-radius:6px;font-size:.85rem;line-height:1.6}
+.alpha-load-settings p{margin:0 0 .8rem}
+#alpha-load-warning{font-size:.85rem;line-height:1.6;margin:.5rem 0}
+#alpha-load-warning[hidden]{display:none}
+#contentPanelEquipamentos>.panel-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+#contentPanelEquipamentos>.panel-title-row>div:first-child{flex:1 1 auto;margin-right:auto}
+#contentPanelEquipamentos>.panel-title-row>.btn{width:auto;flex:0 0 auto}
+#contentPanelEquipamentos>.panel-title-row>.alpha-inventory-header{margin-left:0}
+
+.alpha-inventory-header>summary{display:flex;align-items:center;gap:.65rem;min-height:38px;border-color:#9774b54d;background:linear-gradient(125deg,#32204085,#17132199);padding:.45rem .8rem}
+.alpha-space-caption{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#c4add9}
+.alpha-inventory-header output{font-size:1rem;color:#efe0fb;font-variant-numeric:tabular-nums}
+.alpha-equipment-load{display:grid;grid-template-columns:minmax(160px,1.3fr) repeat(2,minmax(90px,1fr)) minmax(120px,.7fr);gap:.8rem 1rem;align-items:stretch}
+.alpha-equipment-load>label{display:grid;gap:.45rem;min-width:0;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#b9a8c9}
+.alpha-equipment-load input,.alpha-equipment-load select{min-height:44px;width:100%;min-width:0;border:0;border-bottom:1px solid #80639166;border-radius:0;padding:.65rem .8rem;background:linear-gradient(110deg,#33264155,#17182833);color:#eee1f6;font-size:.9rem;text-transform:none;letter-spacing:normal}
+.alpha-equipment-load input:focus-visible,.alpha-equipment-load select:focus-visible{outline:1px solid #bc95db;outline-offset:2px}
+.alpha-occupation{display:grid;align-content:center;gap:.45rem;border-left:1px solid #80639166;padding-left:1rem}
+.alpha-occupation>span{font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;color:#b9a8c9}
+.alpha-occupation>.alpha-item-total{font-size:.9rem;padding:0;color:#e4c8f8}
+@media(max-width:600px){.alpha-equipment-load{grid-template-columns:repeat(2,minmax(0,1fr))}.alpha-occupation{border-left:0;padding-left:0}.alpha-space-caption{display:none}}
+
+/* Keep expanded help in document flow so empty inventories and the embedding frame grow with it. */
+#alpha-load-settings{position:relative;inset:auto;z-index:auto;width:min(420px,100%);box-sizing:border-box;margin:0 0 1rem auto;box-shadow:none}
+#alpha-load-settings[hidden]{display:none}
+#alpha-load-settings .alpha-inline-fields{align-items:stretch}
+#alpha-load-settings .alpha-inline-fields label{align-content:start}
+
+#alpha-load-settings h3{margin:0 0 .8rem;color:#ead6f5;font-size:1rem;font-weight:600}
+#alpha-load-help p{margin:0 0 .75rem;line-height:1.7}
+.alpha-load-advanced{border-top:1px solid #82609655;padding-top:.65rem;margin-top:.85rem}
+.alpha-load-advanced>summary{cursor:pointer;color:#baa5cc;font-size:.8rem;padding:.25rem 0}
+.alpha-load-advanced[open]>.alpha-inline-fields{margin-top:.8rem}
