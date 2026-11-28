@@ -1,4 +1,4 @@
-/* Read-only rules extracted from the official script.js. Do not hand-edit formulas. */
+/* Sheet rules. Fundamental Alpha statistics are supplied by alpha-stats.js. */
 (function(global){'use strict';
 const ATTRIBUTE_IDS = ['forca', 'vigor', 'agilidade', 'intelecto', 'presenca'];
 const pericias = [
@@ -28,10 +28,6 @@ const skillDegreeSteps = {
 const INITIAL_PRACTITIONER_SKILLS = 6;
 const classDefinitions = {
   Vanguarda: {
-    pvBase: 24,
-    pvPerLevel: 6,
-    pnBase: 8,
-    pnPerLevel: 2,
     description: 'O Vanguarda é o especialista em combate corpo a corpo. Sua função é permanecer na linha de frente, enfrentando os maiores perigos enquanto protege seus companheiros através da própria presença em combate. Essa Classe domina praticamente qualquer arma de curto alcance, desde espadas e lanças até machados, foices, manoplas, escudos e inúmeras outras possibilidades. Mais do que dominar uma arma específica, um Vanguarda aprende a transformar qualquer confronto direto em sua vantagem. Embora possua grande resistência e capacidade ofensiva, cada Vanguarda luta de maneira diferente, pois seu verdadeiro diferencial continua sendo o Nexo que carrega.',
     abilities: [
       {
@@ -67,10 +63,6 @@ const classDefinitions = {
     ]
   },
   Atirador: {
-    pvBase: 20,
-    pvPerLevel: 5,
-    pnBase: 10,
-    pnPerLevel: 3,
     description: 'O Atirador especializou sua vida em eliminar ameaças à distância. Seja utilizando armas de fogo, arcos, bestas, facas de arremesso ou qualquer outro armamento de longo alcance, sua maior característica é a precisão. Enquanto outras Classes precisam se aproximar do perigo, o Atirador prefere analisar o campo de batalha, encontrar a melhor posição possível e atacar no momento exato. Quando combinado com um Nexo criativo, torna-se capaz de transformar projéteis comuns em técnicas extremamente perigosas e imprevisíveis.',
     abilities: [
       {
@@ -106,10 +98,6 @@ const classDefinitions = {
     ]
   },
   Arcano: {
-    pvBase: 16,
-    pvPerLevel: 4,
-    pnBase: 16,
-    pnPerLevel: 4,
     description: 'O Arcano dedica praticamente toda a sua vida ao domínio da Ressonância. Para essa Classe, o Nexo não é apenas uma ferramenta de combate, mas sua principal arma. Sua força está na criatividade e na capacidade de explorar ao máximo sua Assinatura, desenvolvendo habilidades capazes de controlar o campo de batalha, causar grandes quantidades de dano ou resolver situações das formas mais inesperadas. Apesar de possuir menor resistência física que outras Classes, um Arcano bem preparado pode mudar completamente o rumo de um combate através do uso inteligente de seu Nexo.',
     abilities: [
       {
@@ -162,10 +150,6 @@ const classDefinitions = {
     }
   },
   'Guardião Bastião': {
-    pvBase: 22,
-    pvPerLevel: 5,
-    pnBase: 12,
-    pnPerLevel: 3,
     description: 'O Guardião Bastião acredita que proteger também é uma forma de lutar. Feito para ocupar a linha de frente, ele transforma sua própria presença em uma barreira entre o perigo e seus aliados, resistindo a ataques, impedindo avanços e segurando posições que outros não conseguiriam manter. Um Bastião não luta apenas para sobreviver, mas para garantir que aqueles ao seu lado continuem de pé. Ainda assim, proteção não significa passividade: quando chega a hora de avançar, ele sabe usar sua força para pressionar o inimigo e abrir espaço para a equipe.',
     abilities: [
       {
@@ -200,10 +184,6 @@ const classDefinitions = {
     ]
   },
   'Guardião Regente': {
-    pvBase: 22,
-    pvPerLevel: 5,
-    pnBase: 12,
-    pnPerLevel: 3,
     description: 'O Guardião Regente acredita que proteger um grupo também significa garantir que cada aliado consiga lutar em sua melhor condição. Especialista em suporte, restauração e controle do ritmo de combate, utiliza seu Nexo para fortalecer aliados, enfraquecer inimigos e impedir que pequenos problemas se transformem em derrotas. Sua função não é apenas curar: um Regente experiente observa o campo, identifica quem precisa de ajuda e interfere no momento certo.',
     abilities: [
       {
@@ -238,15 +218,16 @@ const classDefinitions = {
     ]
   }
 };
+Object.entries(global.CronicasAlphaStats.classes).forEach(([name, stats]) => {
+  Object.assign(classDefinitions[name], stats);
+});
 function integerBetween(value, minimum, maximum) {
   const parsed = Number.parseInt(value, 10);
   if (!Number.isFinite(parsed)) return minimum;
   return Math.min(maximum, Math.max(minimum, parsed));
 }
-function calculateResonanceThreshold(level, intellect) {
-  const safeLevel = integerBetween(level, 1, 11);
-  const safeIntellect = integerBetween(intellect, 1, safeLevel === 11 ? 6 : 5);
-  return 15 + safeIntellect + Math.floor(safeLevel / 2);
+function calculateResonanceThreshold(level, intellect, classe) {
+  return global.CronicasAlphaStats.threshold({nivel:level,intelecto:intellect,classe});
 }
 function getSkillAdvancesForLevel(level) {
   const safeLevel = integerBetween(level, 1, 11);
@@ -300,14 +281,7 @@ function analyzeSkillDistribution(
   };
 }
 function computeClassMaximums(snapshot) {
-  const definition = classDefinitions[snapshot.classe];
-  if (!definition) return null;
-  const additionalLevels = Math.max(0, snapshot.nivel - 1);
-  return {
-    pvMax: definition.pvBase + snapshot.vigor + (definition.pvPerLevel * additionalLevels),
-    pnMax: definition.pnBase + snapshot.intelecto + (definition.pnPerLevel * additionalLevels),
-    psMax: 20 + (2 * additionalLevels)
-  };
+  return global.CronicasAlphaStats.maximums(snapshot);
 }
 function getAttributeLabel(id) {
   const labels = {

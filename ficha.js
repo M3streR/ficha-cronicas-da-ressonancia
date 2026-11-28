@@ -77,7 +77,7 @@ function renderSkills(){
 }
 function filterSkills(){const query=$('#skill-search').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();for(const row of document.querySelectorAll('.skill-row')){const name=row.dataset.name;const match=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(query);const attribute=$('#skill-attribute-filter').value;row.hidden=!match||($('#skill-filter').value==='trained'&&(state.skills[name]||'Sem Domínio')==='Sem Domínio')||(attribute!=='all'&&row.dataset.attribute!==attribute);}$('#skill-filter-count').textContent=`Exibindo ${document.querySelectorAll('.skill-row:not([hidden])').length} de ${document.querySelectorAll('.skill-row').length} perícias`;$('#skill-clear').disabled=!$('#skill-search').value;}
 function render(){
- const f=state.fields,d=M.derived(state),hasClass=!!R.computeClassMaximums(M.snapshot(state));
+ const f=state.fields,d=M.derived(state),hasClass=state.statisticsMode!=='custom'&&!!R.computeClassMaximums(M.snapshot(state));
  for(const input of document.querySelectorAll('[data-field]')){
   input.value=f[input.dataset.field]??'';
   if(R.ATTRIBUTE_IDS.includes(input.dataset.field))input.max=Number(f.nivel)===11?6:5;
@@ -85,7 +85,7 @@ function render(){
  }
  $('#mobile-level').textContent=`Nível ${f.nivel||1}`;
  $('#character-name').textContent=f.nome||'Sem nome';$('#character-class').textContent=f.classe||'Sem Classe';$('#character-signature').textContent=f.assinatura||'Sem Assinatura';
- $('.threshold output').value=d.threshold;$('.threshold output').setAttribute('aria-label',`Limiar de Ressonância: ${d.threshold}`);
+ $('.threshold output').value=d.threshold??'—';$('.threshold output').setAttribute('aria-label',`Limiar de Ressonância: ${d.threshold}`);
  $('#defense-output').value=d.defense;
  const photo=$('.portrait-frame img');photo.src=state.photo||'assets/portrait.svg';photo.alt=state.photo?'Retrato importado do personagem':'Placeholder simbólico de retrato';
  $('#attribute-status').textContent=Number(f.nivel)===1?`Ponto inicial disponível: ${Math.max(0,d.attributePoints)} / 1${d.attributePoints<0?' · distribuição importada acima da criação inicial':''}`:Number(f.nivel)===11?'Ápice do Nexo: somente um atributo pode alcançar 6.':'Progressão de atributos manual · máximo 5.';

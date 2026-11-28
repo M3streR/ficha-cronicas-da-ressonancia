@@ -327,7 +327,8 @@
   }
 
   function readCharacter(id) {
-    return localMode() ? global.CronicasCombatRules.readLocal(id) : snapshotCache.get(id) || null;
+    const character = localMode() ? global.CronicasCombatRules.readLocal(id) : snapshotCache.get(id) || null;
+    return character ? global.CronicasAlphaStats.recalculate(structuredClone(character)) : null;
   }
 
   async function fetchFullConfrontation(id, includeSheets = false) {

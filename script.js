@@ -44,10 +44,6 @@ const INITIAL_PRACTITIONER_SKILLS = 6;
 
 const classDefinitions = {
   Vanguarda: {
-    pvBase: 24,
-    pvPerLevel: 6,
-    pnBase: 8,
-    pnPerLevel: 2,
     description: 'O Vanguarda é o especialista em combate corpo a corpo. Sua função é permanecer na linha de frente, enfrentando os maiores perigos enquanto protege seus companheiros através da própria presença em combate. Essa Classe domina praticamente qualquer arma de curto alcance, desde espadas e lanças até machados, foices, manoplas, escudos e inúmeras outras possibilidades. Mais do que dominar uma arma específica, um Vanguarda aprende a transformar qualquer confronto direto em sua vantagem. Embora possua grande resistência e capacidade ofensiva, cada Vanguarda luta de maneira diferente, pois seu verdadeiro diferencial continua sendo o Nexo que carrega.',
     abilities: [
       {
@@ -83,10 +79,6 @@ const classDefinitions = {
     ]
   },
   Atirador: {
-    pvBase: 20,
-    pvPerLevel: 5,
-    pnBase: 10,
-    pnPerLevel: 3,
     description: 'O Atirador especializou sua vida em eliminar ameaças à distância. Seja utilizando armas de fogo, arcos, bestas, facas de arremesso ou qualquer outro armamento de longo alcance, sua maior característica é a precisão. Enquanto outras Classes precisam se aproximar do perigo, o Atirador prefere analisar o campo de batalha, encontrar a melhor posição possível e atacar no momento exato. Quando combinado com um Nexo criativo, torna-se capaz de transformar projéteis comuns em técnicas extremamente perigosas e imprevisíveis.',
     abilities: [
       {
@@ -122,10 +114,6 @@ const classDefinitions = {
     ]
   },
   Arcano: {
-    pvBase: 16,
-    pvPerLevel: 4,
-    pnBase: 16,
-    pnPerLevel: 4,
     description: 'O Arcano dedica praticamente toda a sua vida ao domínio da Ressonância. Para essa Classe, o Nexo não é apenas uma ferramenta de combate, mas sua principal arma. Sua força está na criatividade e na capacidade de explorar ao máximo sua Assinatura, desenvolvendo habilidades capazes de controlar o campo de batalha, causar grandes quantidades de dano ou resolver situações das formas mais inesperadas. Apesar de possuir menor resistência física que outras Classes, um Arcano bem preparado pode mudar completamente o rumo de um combate através do uso inteligente de seu Nexo.',
     abilities: [
       {
@@ -178,10 +166,6 @@ const classDefinitions = {
     }
   },
   'Guardião Bastião': {
-    pvBase: 22,
-    pvPerLevel: 5,
-    pnBase: 12,
-    pnPerLevel: 3,
     description: 'O Guardião Bastião acredita que proteger também é uma forma de lutar. Feito para ocupar a linha de frente, ele transforma sua própria presença em uma barreira entre o perigo e seus aliados, resistindo a ataques, impedindo avanços e segurando posições que outros não conseguiriam manter. Um Bastião não luta apenas para sobreviver, mas para garantir que aqueles ao seu lado continuem de pé. Ainda assim, proteção não significa passividade: quando chega a hora de avançar, ele sabe usar sua força para pressionar o inimigo e abrir espaço para a equipe.',
     abilities: [
       {
@@ -216,10 +200,6 @@ const classDefinitions = {
     ]
   },
   'Guardião Regente': {
-    pvBase: 22,
-    pvPerLevel: 5,
-    pnBase: 12,
-    pnPerLevel: 3,
     description: 'O Guardião Regente acredita que proteger um grupo também significa garantir que cada aliado consiga lutar em sua melhor condição. Especialista em suporte, restauração e controle do ritmo de combate, utiliza seu Nexo para fortalecer aliados, enfraquecer inimigos e impedir que pequenos problemas se transformem em derrotas. Sua função não é apenas curar: um Regente experiente observa o campo, identifica quem precisa de ajuda e interfere no momento certo.',
     abilities: [
       {
@@ -254,6 +234,9 @@ const classDefinitions = {
     ]
   }
 };
+Object.entries(window.CronicasAlphaStats.classes).forEach(([name, stats]) => {
+  Object.assign(classDefinitions[name], stats);
+});
 
 const resourceLabels = {
   pvAtual: 'PV',
@@ -3805,11 +3788,12 @@ function bindChronicles() {
       : getChronicleCharacterDirectory(),
     readCharacter: id => activeChronicleRecord?.storage === 'online'
       ? window.ChroniclesOnlineCombat?.readCharacter(id)
-      : readStoredCharacter(id),
+      : window.CronicasAlphaStats.recalculate(cloneCharacterState(readStoredCharacter(id) || {fields:{}})),
     savedAdversaryCharacters: () => getChronicleCharacterDirectory().entries,
     savedAdversaryValues: id => {
-      const character = readStoredCharacter(id);
-      if (!character) return null;
+      const storedCharacter = readStoredCharacter(id);
+      if (!storedCharacter) return null;
+      const character = window.CronicasAlphaStats.recalculate(cloneCharacterState(storedCharacter));
       const fields = character.fields || {};
       const current = Number(fields.pvAtual), maximum = Number(fields.pvMax);
       const hasPV = String(fields.pvAtual ?? '').trim() !== '' && String(fields.pvMax ?? '').trim() !== ''
@@ -4429,10 +4413,8 @@ function bindQuickDice() {
   });
 }
 
-function calculateResonanceThreshold(level, intellect) {
-  const safeLevel = integerBetween(level, 1, 11);
-  const safeIntellect = integerBetween(intellect, 1, safeLevel === 11 ? 6 : 5);
-  return 15 + safeIntellect + Math.floor(safeLevel / 2);
+function calculateResonanceThreshold(level, intellect, classe) {
+  return window.CronicasAlphaStats.threshold({nivel:level,intelecto:intellect,classe});
 }
 
 function updateResonanceThreshold() {
@@ -4442,8 +4424,8 @@ function updateResonanceThreshold() {
   if (!output || !levelInput || !intellectInput) return;
   if (levelInput.value === '' || intellectInput.value === '') return;
 
-  const value = calculateResonanceThreshold(levelInput.value, intellectInput.value);
-  output.value = String(value);
+  const value = calculateResonanceThreshold(levelInput.value, intellectInput.value, document.getElementById('classe').value);
+  output.value = value === null ? '—' : String(value);
   output.setAttribute('aria-label', `Limiar de Ressonância: ${value}`);
 }
 
@@ -5376,6 +5358,8 @@ function restoreState(saved) {
   const restored = isPlainObject(saved) ? saved : {};
   state.photo = typeof restored.photo === 'string' ? restored.photo : '';
   state.fields = isPlainObject(restored.fields) ? { ...restored.fields } : {};
+  window.CronicasAlphaStats.recalculate({fields:state.fields, statisticsMode:restored.statisticsMode});
+  state.statisticsMode = restored.statisticsMode;
   state.skills = isPlainObject(restored.skills) ? { ...restored.skills } : {};
   state.equipment = Array.isArray(restored.equipment) ? cloneCharacterState(restored.equipment) : [];
   state.enchantments = cloneCharacterState(restored.enchantments || []);
@@ -5786,24 +5770,15 @@ function bindSkillFilters() {
   applySkillFilters();
 }
 
-function getReflexDefenseBonus() {
-  const row = [...document.querySelectorAll('.skill-row')].find(item => item.dataset.skill === 'Reflexos');
-  if (!row) return 0;
-  return Math.min(graus[row.querySelector('select').value] || 0, 3);
-}
-
-function calculateCharacterDefense(character, reflexBonus = Math.min(graus[character.skills?.Reflexos] || 0, 3)) {
-  const fields = character.fields || {};
-  const criticalStates = normalizeCriticalStates(character.criticalStates);
-  return 10 + Number(fields.agilidade || 0) + reflexBonus + Number(fields.bonusDefesaEquipamento || 0)
-    + (criticalStates.resonantRecoveryDefensePenalty ? -3 : 0);
+function calculateCharacterDefense(character) {
+  return window.CronicasAlphaStats.defense(character);
 }
 
 function recalculateDefense() {
   const defense = calculateCharacterDefense({
-    fields: { agilidade: document.getElementById('agilidade').value, bonusDefesaEquipamento: document.getElementById('bonusDefesaEquipamento').value },
+    fields: { classe: document.getElementById('classe').value, bonusDefesaEquipamento: document.getElementById('bonusDefesaEquipamento').value },
     criticalStates: state.criticalStates
-  }, getReflexDefenseBonus());
+  });
   document.getElementById('defesaTotal').textContent = defense;
   const mobileDefense = document.getElementById('mobileDefesa');
   if (mobileDefense) mobileDefense.textContent = defense;
@@ -5813,6 +5788,7 @@ function getAutomationSnapshot() {
   const nivel = integerBetween(document.getElementById('nivel').value, 1, 11);
   const attributeMaximum = getAttributeMaximum(nivel);
   return {
+    ...state.fields,
     classe: document.getElementById('classe').value,
     nivel,
     vigor: integerBetween(document.getElementById('vigor').value, 1, attributeMaximum),
@@ -5821,14 +5797,7 @@ function getAutomationSnapshot() {
 }
 
 function computeClassMaximums(snapshot) {
-  const definition = classDefinitions[snapshot.classe];
-  if (!definition) return null;
-  const additionalLevels = Math.max(0, snapshot.nivel - 1);
-  return {
-    pvMax: definition.pvBase + snapshot.vigor + (definition.pvPerLevel * additionalLevels),
-    pnMax: definition.pnBase + snapshot.intelecto + (definition.pnPerLevel * additionalLevels),
-    psMax: 20 + (2 * additionalLevels)
-  };
+  return window.CronicasAlphaStats.maximums(snapshot);
 }
 
 function setResourceMaximum(resourceId, newMaximum, options = {}) {
@@ -5913,7 +5882,7 @@ function updateClassAutomationStatus(snapshot, maximums, { announce = false } = 
 
 function recalculateClassResources({ trigger = 'manual', previous = lastAutomationSnapshot } = {}) {
   const snapshot = getAutomationSnapshot();
-  const maximums = computeClassMaximums(snapshot);
+  const maximums = state.statisticsMode === 'custom' ? null : computeClassMaximums(snapshot);
   const shouldAnnounce = trigger !== 'restore' && classAutomationResultChanged(previous, maximums);
   if (trigger === 'restore') hideClassAutomationStatus();
   updateCalculatedFieldState(Boolean(maximums));
@@ -5924,6 +5893,7 @@ function recalculateClassResources({ trigger = 'manual', previous = lastAutomati
     return;
   }
 
+  state.fields.alphaStatsVersion = '2';
   const firstClassSelection = Boolean(
     trigger === 'classe' &&
     snapshot.classe &&
@@ -5931,16 +5901,15 @@ function recalculateClassResources({ trigger = 'manual', previous = lastAutomati
     numberValue('pvMax') === 0 &&
     numberValue('pnMax') === 0
   );
-  const levelOneAttributeChange = snapshot.nivel === 1 && (trigger === 'vigor' || trigger === 'intelecto');
 
   setResourceMaximum('pvAtual', maximums.pvMax, {
     fillCurrent: firstClassSelection,
-    followFullAtLevelOne: levelOneAttributeChange && trigger === 'vigor'
+    followFullAtLevelOne: false
   });
 
   setResourceMaximum('pnAtual', maximums.pnMax, {
     fillCurrent: firstClassSelection,
-    followFullAtLevelOne: levelOneAttributeChange && trigger === 'intelecto'
+    followFullAtLevelOne: false
   });
 
   setResourceMaximum('psAtual', maximums.psMax, {
@@ -8022,7 +7991,7 @@ function renderClassReference(className, level) {
   appendClassReferenceStat(stats, 'PV iniciais', `${definition.pvBase} + Vigor`);
   appendClassReferenceStat(stats, 'PN iniciais', `${definition.pnBase} + Intelecto`);
   appendClassReferenceStat(stats, 'PS iniciais', '20');
-  appendClassReferenceStat(stats, 'Por nível', `+${definition.pvPerLevel} PV · +${definition.pnPerLevel} PN · +2 PS`);
+  appendClassReferenceStat(stats, 'Por nível', `+${definition.pvPerLevel} + Vigor PV · +${definition.pnPerLevel} PN · +2 PS`);
 
   const progression = document.getElementById('classReferenceProgression');
   progression.replaceChildren();
@@ -8185,6 +8154,8 @@ function bindSimpleFields() {
       }
 
       if (id === 'classe') {
+        recalculateDefense();
+        updateResonanceThreshold();
         recalculateClassResources({ trigger: 'classe' });
         syncClassAbility();
       }
