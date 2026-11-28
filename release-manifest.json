@@ -175,7 +175,7 @@
     },
     {
       "file": "engine/index.html",
-      "sha256": "6207e8ba62426532decaf9a0750a634d66b809d1a4ba7e6879c53a2f19cba160"
+      "sha256": "722b713342f5bd5816430e36aa1ed96b3f7bc251db316b64a1a796528ebdf7ba"
     },
     {
       "file": "engine/js/character-edit-authority.js",
@@ -271,7 +271,7 @@
     },
     {
       "file": "engine/script.js",
-      "sha256": "0c0462242c2179d5abf37bbbd4a1a43a525ec87e5b5f486c1eaee1f89db89241"
+      "sha256": "217603ef3c4a21957416cf3a51fa0afbea5ff7b4d2e046547b82d8f363fd040d"
     },
     {
       "file": "engine/style.css",
@@ -307,7 +307,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "777b3c7f6ed7423b2d61ee594ad0b0fbc76936009f26f393c5bab089c67971ff"
+      "sha256": "d1385fb085d7074f6d0e01b45f37e2808ea77266ffd2792c81c7942946b3decb"
     },
     {
       "file": "integration.js",

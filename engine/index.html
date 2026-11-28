@@ -1059,16 +1059,16 @@
       <form class="quick-dice-form" id="quickDiceForm" novalidate>
         <label for="quickDiceExpression">Expressão</label>
         <div class="quick-dice-input-row">
-          <input id="quickDiceExpression" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="2d20+3" aria-describedby="quickDiceHint quickDiceError">
+          <input id="quickDiceExpression" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="Ex.: 1d10 + 1d8 + 3" aria-describedby="quickDiceHint quickDiceError">
           <button class="btn quick-dice-roll" id="quickDiceRoll" type="submit">Rolar</button>
         </div>
-        <small id="quickDiceHint">Use XdY, XdY+N ou XdY-N.</small>
+        <small id="quickDiceHint">Some dados, com ou sem espaços: 1d10 + 1d8. Você também pode acrescentar +3 ou -2.</small>
       </form>
       <div id="quickDiceContext" class="quick-dice-destination" hidden><label class="dice-destination"><span>Destino</span><select id="quickRollDestination"><option value="">Somente ficha</option></select></label><small>Compartilha apenas com a Crônica escolhida.</small></div>
 
       <p id="quickDiceAvailability" class="quick-dice-availability" hidden></p>
       <p class="quick-dice-error" id="quickDiceError" hidden></p>
-      <div class="quick-dice-result" id="quickDiceResult" hidden>
+      <div class="quick-dice-result" id="quickDiceResult" tabindex="0" hidden>
         <p class="quick-dice-eyebrow">Última rolagem</p><p id="quickDiceResultName" class="quick-dice-result-name" hidden></p><p id="quickDiceResultExpression" class="quick-dice-expression"></p>
         <dl class="quick-dice-breakdown">
           <div>
@@ -1244,7 +1244,7 @@
   <script src="../alpha-stats.js?v=alpha-2"></script>
 <script src="../alpha-character-rules.js?v=alpha-2-02"></script>
 <script src="../alpha-class-abilities.js?v=alpha-2-02"></script>
-  <script src="script.js?v=alpha-2-02"></script>
+  <script src="script.js?v=mixed-dice-2026-11-28"></script>
 <script src="../alpha-character-ui.js?v=alpha-2-02-compact4"></script>
 <script src="engine-adapter.js?v=2026-11-13-edicao-local"></script><script src="phone-panels.js"></script></body>
 </html>

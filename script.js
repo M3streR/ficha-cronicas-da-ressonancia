@@ -187,6 +187,8 @@ let modalLifecycle = null;
 let notesReturnScrollY = 0;
 let quickDiceReturnFocus = null;
 let quickDiceAnimationTimer;
+let quickDiceResultTimer;
+const QUICK_DICE_RESULT_DURATION = 8000;
 let chronicleCreationCover = null;
 let chronicleCreationPreviewUrl = '';
 let chronicleFormMode = 'create';
@@ -3898,42 +3900,26 @@ const QUICK_DICE_LIMITS = Object.freeze({
 
 function parseDiceExpression(expression) {
   const original = String(expression ?? '');
-  if (original.length > 64) {
-    return { valid: false, message: 'Expressão inválida. Ex.: 1d20+3' };
-  }
-
+  const invalid = message => ({ valid: false, message: message || 'Expressão inválida. Ex.: 1d10+1d8+3' });
+  if (original.length > 64) return invalid();
   const compact = original.replace(/\s+/g, '');
-  if (!compact || compact.length > QUICK_DICE_LIMITS.expressionLength) {
-    return { valid: false, message: 'Expressão inválida. Ex.: 1d20+3' };
+  if (!compact || compact.length > QUICK_DICE_LIMITS.expressionLength ||
+      !/^[1-9]\d{0,2}[dD][1-9]\d{0,3}(?:\+[1-9]\d{0,2}[dD][1-9]\d{0,3}|[+-]\d{1,6})*$/.test(compact)) return invalid();
+  const tokens = compact.match(/[+-]?[^+-]+/g);
+  const terms = [];
+  let modifier = 0;
+  for (const token of tokens) {
+    const match = /^\+?([1-9]\d{0,2})[dD]([1-9]\d{0,3})$/.exec(token);
+    if (match) terms.push({ quantity: Number(match[1]), faces: Number(match[2]) });
+    else modifier += Number(token);
   }
-
-  const match = /^([1-9]\d{0,2})[dD]([1-9]\d{0,3})([+-]\d{1,6})?$/.exec(compact);
-  if (!match) {
-    return { valid: false, message: 'Expressão inválida. Ex.: 1d20+3' };
-  }
-
-  const quantity = Number(match[1]);
-  const faces = Number(match[2]);
-  const modifier = match[3] ? Number(match[3]) : 0;
-
-  if (quantity < 1 || quantity > QUICK_DICE_LIMITS.quantity) {
-    return { valid: false, message: 'Use entre 1 e 100 dados.' };
-  }
-  if (faces < 2 || faces > QUICK_DICE_LIMITS.faces) {
-    return { valid: false, message: 'Use dados com 2 a 1000 faces.' };
-  }
-  if (!Number.isSafeInteger(modifier) || Math.abs(modifier) > QUICK_DICE_LIMITS.modifier) {
-    return { valid: false, message: 'Use um modificador entre -100000 e +100000.' };
-  }
-
-  const modifierNotation = modifier === 0 ? '' : `${modifier > 0 ? '+' : ''}${modifier}`;
-  return {
-    valid: true,
-    expression: `${quantity}d${faces}${modifierNotation}`,
-    quantity,
-    faces,
-    modifier
-  };
+  const quantity = terms.reduce((sum, term) => sum + term.quantity, 0);
+  if (quantity < 1 || quantity > QUICK_DICE_LIMITS.quantity) return invalid('Use entre 1 e 100 dados no total.');
+  if (terms.some(term => term.faces < 2 || term.faces > QUICK_DICE_LIMITS.faces)) return invalid('Use dados com 2 a 1000 faces.');
+  if (!Number.isSafeInteger(modifier) || Math.abs(modifier) > QUICK_DICE_LIMITS.modifier) return invalid('Use um modificador entre -100000 e +100000.');
+  const normalized = terms.map(term => `${term.quantity}d${term.faces}`).join('+') + (modifier ? `${modifier > 0 ? '+' : ''}${modifier}` : '');
+  return { valid: true, expression: normalized, quantity, faces: Math.max(...terms.map(term => term.faces)), modifier,
+    ...(terms.length > 1 ? { terms } : {}) };
 }
 
 function rollDie(faces) {
@@ -3952,40 +3938,32 @@ function rollDie(faces) {
 
 function rollDiceExpression(parsedExpression, randomizer = rollDie, { highestD20 = false } = {}) {
   if (!parsedExpression?.valid) throw new TypeError('INVALID_DICE_EXPRESSION');
-  const rolls = Array.from(
-    { length: parsedExpression.quantity },
-    () => randomizer(parsedExpression.faces)
-  );
-  // Confirmed rule: a pool of d20 selects one highest die; other dice retain sums.
-  const highest = parsedExpression.faces === 20 && parsedExpression.quantity > 1;
-  const diceTotal = highest ? Math.max(...rolls) : rolls.reduce((total, value) => total + value, 0);
+  const terms = (parsedExpression.terms || [{ quantity: parsedExpression.quantity, faces: parsedExpression.faces }])
+    .map(term => ({ ...term, rolls: Array.from({ length: term.quantity }, () => randomizer(term.faces)) }));
+  const rolls = terms.flatMap(term => term.rolls);
+  // Preserve the existing d20 pool rule; arithmetic between different dice sums all rolled values.
+  const pureD20 = terms.every(term => term.faces === 20);
+  const highest = pureD20 && rolls.length > 1;
+  const diceTotal = highest ? Math.max(...rolls) : rolls.reduce((sum, value) => sum + value, 0);
   return {
-    expression: parsedExpression.expression,
-    quantity: parsedExpression.quantity,
-    faces: parsedExpression.faces,
-    modifier: parsedExpression.modifier,
-    rolls,
+    expression: parsedExpression.expression, quantity: parsedExpression.quantity,
+    // Legacy history/transport uses faces as an upper bound. The expression retains every actual die size.
+    faces: parsedExpression.faces, modifier: parsedExpression.modifier, rolls,
     resolution: highest ? 'highest' : 'sum',
-    natural: parsedExpression.faces === 20 && (highest || rolls.length === 1) ? diceTotal : null,
+    natural: pureD20 && (highest || rolls.length === 1) ? diceTotal : null,
     selectedIndex: highest ? rolls.indexOf(diceTotal) : null,
-    diceTotal,
-    total: diceTotal + parsedExpression.modifier
+    diceTotal, total: diceTotal + parsedExpression.modifier,
+    ...(terms.length > 1 ? { terms } : {})
   };
 }
 
 function formatDiceResult(result) {
-  const modifierText = result.modifier === 0
-    ? ''
-    : `${result.modifier > 0 ? '+' : '−'}${Math.abs(result.modifier)}`;
-  let calculationText = result.resolution === 'highest' ? `Maior(${result.rolls.join(', ')}) = ${result.diceTotal}` : result.rolls.join(' + ');
+  const modifierText = result.modifier === 0 ? '' : `${result.modifier > 0 ? '+' : '−'}${Math.abs(result.modifier)}`;
+  let calculationText = result.resolution === 'highest' ? `Maior(${result.rolls.join(', ')}) = ${result.diceTotal}` :
+    result.terms ? result.terms.map(term => `${term.quantity}d${term.faces}: ${term.rolls.join(' + ')}`).join(' + ') : result.rolls.join(' + ');
   if (result.modifier > 0) calculationText += ` + ${result.modifier}`;
   if (result.modifier < 0) calculationText += ` − ${Math.abs(result.modifier)}`;
-  return {
-    rollsText: result.rolls.join(', '),
-    modifierText,
-    calculationText,
-    totalText: String(result.total)
-  };
+  return { rollsText: result.rolls.join(', '), modifierText, calculationText, totalText: String(result.total) };
 }
 
 window.addEventListener('cronicas:character-sync-state', event => {
@@ -4101,10 +4079,11 @@ function renderQuickDiceRollValues(result) {
   const selecting = !Array.isArray(result) && result.resolution === 'highest';
   const selected = selecting ? result.selectedIndex : null;
   const fragment = container.ownerDocument.createDocumentFragment();
+  const faces = !Array.isArray(result) && result.terms ? result.terms.flatMap(term => Array(term.quantity).fill(term.faces)) : null;
   rolls.forEach((value, index) => {
     const roll = container.ownerDocument.createElement('span');
     roll.className = 'quick-dice-roll-value';
-    let label = rolls.length === 1 ? 'Dado' : `Dado ${index + 1}`;
+    let label = faces ? `d${faces[index]} · Dado ${index + 1}` : rolls.length === 1 ? 'Dado' : `Dado ${index + 1}`;
     if (selecting) {
       if (index === selected) { roll.classList.add('is-highest'); label = rolls.every(v => v === value) ? 'Considerado · empate' : 'Dado maior'; }
       else { roll.classList.add('is-lowest'); label = value === result.diceTotal ? 'Não usado · empate' : rolls.length === 2 ? 'Dado menor' : 'Não usado'; }
@@ -4125,6 +4104,19 @@ function announceQuickDice(message) {
   });
 }
 
+function clearQuickDiceResult() {
+  clearTimeout(quickDiceResultTimer);
+  const result = getQuickDiceElement('quickDiceResult');
+  if (result) { result.hidden = true; result.classList.remove('is-revealing'); }
+}
+
+function scheduleQuickDiceResultExpiry() {
+  clearTimeout(quickDiceResultTimer);
+  const result = getQuickDiceElement('quickDiceResult');
+  if (!result || result.hidden || result.matches(':hover') || result.contains(result.ownerDocument.activeElement)) return;
+  quickDiceResultTimer = window.setTimeout(clearQuickDiceResult, QUICK_DICE_RESULT_DURATION);
+}
+
 function closeQuickDice({ restoreFocus = true } = {}) {
   const tool = getQuickDiceElement('quickDiceTool');
   const toggle = getQuickDiceElement('quickDiceToggle');
@@ -4132,6 +4124,7 @@ function closeQuickDice({ restoreFocus = true } = {}) {
   if (!tool || !toggle || !panel) return;
 
   const wasOpen = !panel.hidden;
+  clearQuickDiceResult();
   panel.hidden = true;
   tool.classList.remove('is-open');
   toggle.setAttribute('aria-expanded', 'false');
@@ -4162,7 +4155,7 @@ function renderQuickDiceError(message) {
   const result = getQuickDiceElement('quickDiceResult');
   error.textContent = message;
   error.hidden = false;
-  result.hidden = true;
+  clearQuickDiceResult();
   announceQuickDice(message);
 }
 
@@ -4199,7 +4192,7 @@ function performQuickDiceRoll(context = {}) {
 
   input.value = parsed.expression;
   error.hidden = true;
-  getQuickDiceElement('quickDiceCalculation').textContent = `${result.diceTotal}${result.modifier ? ` ${result.modifier < 0 ? '−' : '+'} ${Math.abs(result.modifier)} de bônus` : ''} = ${result.total}`;
+  getQuickDiceElement('quickDiceCalculation').textContent = `${formatted.calculationText} = ${result.total}`;
   getQuickDiceElement('quickDiceResultExpression').textContent = result.expression;
   const resultName = getQuickDiceElement('quickDiceResultName');
   resultName.textContent = context.label || ''; resultName.hidden = !context.label;
@@ -4209,6 +4202,7 @@ function performQuickDiceRoll(context = {}) {
   getQuickDiceElement('quickDiceTotal').value = formatted.totalText;
   resultContainer.hidden = false;
   animateQuickDiceResult();
+  scheduleQuickDiceResultExpiry();
 
   const modifierAnnouncement = result.modifier === 0
     ? ''
@@ -4246,6 +4240,12 @@ function bindQuickDice() {
   const toggle = getQuickDiceElement('quickDiceToggle');
   const panel = getQuickDiceElement('quickDicePanel');
   const form = getQuickDiceElement('quickDiceForm');
+
+  const displayedResult = getQuickDiceElement('quickDiceResult');
+  displayedResult.addEventListener('pointerenter', () => clearTimeout(quickDiceResultTimer));
+  displayedResult.addEventListener('pointerleave', scheduleQuickDiceResultExpiry);
+  displayedResult.addEventListener('focusin', () => clearTimeout(quickDiceResultTimer));
+  displayedResult.addEventListener('focusout', event => { if (!displayedResult.contains(event.relatedTarget)) scheduleQuickDiceResultExpiry(); });
 
   toggle.addEventListener('click', () => {
     if (panel.hidden) openQuickDice();
