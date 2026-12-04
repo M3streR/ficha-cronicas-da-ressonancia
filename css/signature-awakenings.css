@@ -1,0 +1,18 @@
+.signature-awakening-description{margin:16px 0 22px;padding:18px;border:1px solid #a080b94d;border-radius:12px;background:linear-gradient(120deg,#3e28532b,#152b4a33);border-left:3px solid #9573d2}
+.signature-awakening-description h3{margin:0 0 12px;color:#d8c4f4;font:500 19px/1.5 Cinzel,Georgia,serif}
+.signature-awakening-description p{margin:0;white-space:pre-line;line-height:1.65}
+.signature-awakening-description[data-theme=absorption]{border-color:#d4ac5d66;border-left-color:#d4ac5d;background:linear-gradient(120deg,#70521f22,#3d2c4c22)}
+.signature-awakening-description[data-theme=absorption] h3{color:#e7cc91}
+#codes-feedback.signature-reveal{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 6px;padding:24px 16px;text-align:center;border:1px solid #a68bd073;border-radius:13px;white-space:normal;background:radial-gradient(ellipse at 5% 45%,#377ee32b,transparent 60%),radial-gradient(ellipse at 95% 45%,#d6476526,transparent 60%),#1d152b;box-shadow:inset 0 0 30px #8963cb12;animation:signature-reveal-in .6s ease-out}
+#codes-feedback.signature-reveal strong,#codes-feedback.signature-reveal .signature-reveal-name{display:block;overflow-wrap:anywhere}
+#codes-feedback.signature-reveal strong{font:500 11px/1.7 system-ui;letter-spacing:.12em;color:#cbb9e3}
+#codes-feedback.signature-reveal .signature-reveal-name{margin-top:9px;font:500 23px/1.45 Cinzel,Georgia,serif;color:#eee2ff;text-shadow:0 0 20px #a880d86b}
+.signature-reveal-sigil{display:block;width:78px;height:64px;margin:0 auto 16px;filter:drop-shadow(0 0 12px #ac7bd14d)}
+.signature-reveal-sigil svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5}
+#codes-feedback.signature-reveal[data-theme=absorption]{border-color:#cfa95880;background:radial-gradient(ellipse at 50% 20%,#e0b64926,transparent 75%),#211b22;box-shadow:inset 0 0 28px #d8b45b0d}
+#codes-feedback.signature-reveal[data-theme=absorption] strong{color:#d3bc89}
+#codes-feedback.signature-reveal[data-theme=absorption] .signature-reveal-name{color:#f4dda3;text-shadow:0 0 20px #d4ad546b}
+#codes-feedback.signature-reveal[data-theme=absorption] .signature-reveal-sigil{color:#e4c477;filter:drop-shadow(0 0 12px #d4ad5466)}
+@keyframes signature-reveal-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:540px){#codes-feedback.signature-reveal{padding:18px 10px}#codes-feedback.signature-reveal .signature-reveal-name{font-size:20px}.signature-awakening-description{padding:15px}}
+@media(prefers-reduced-motion:reduce){#codes-feedback.signature-reveal{animation:none}}

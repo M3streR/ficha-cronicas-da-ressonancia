@@ -963,3 +963,20 @@ test('Assinatura verdadeira segue snapshot e reabertura sem ressuscitar os olhos
  const reopened=await env.api.resolveCharacterForOpen('local-1',local);
  for(const key of ['fields','coyoteEyes','manifestations','abilities','notes','photo'])assert.deepEqual(copy(reopened.character[key]),local[key],key);
 });
+
+test('despertar de Talia preserva manifestações, recursos e marcador no snapshot e na reabertura', async () => {
+ const local=localCharacter('Talia Angelle');
+ local.enchantments=[{id:'selo-talia',name:'Selo preservado',principle:'Mitheriun',grade:'I',action:'Velar',target:'Assinatura',customTarget:'',description:'Texto preservado'}];
+ Object.assign(local.fields,{assinatura:'Absorção de Assinaturas',formaConjuracao:'Selos',descricaoAssinatura:'Flor de Absorção',assinaturaDespertada:'talia-absorcao-v1',pvAtual:'7',pnAtual:'6',psAtual:'4'});
+ local.manifestations=[{nome:'Manifestação antiga preservada',custo:'2',descricao:'Texto do jogador'}];
+ local.abilities=[{nome:'Passiva anterior',efeito:'Preservar'},{nome:'Absorção de Assinaturas',custo:'0 PN',efeito:'Uma manifestação por cena'}];
+ const server=createServer();server.row=publishedRow(local,server);server.row.snapshot=copy(local);delete server.row.snapshot.notes;delete server.row.snapshot.photo;
+ const env=createEnvironment(server,()=>({id:'local-1',name:local.fields.nome,level:1,className:'Vanguarda',thumbnail:'thumb',character:local}));
+ await env.api.resolveCharacterForOpen('local-1',local);
+ local.abilities[1].favorite=true;
+ assert.equal((await env.api.synchronizePublishedCharacter('local-1',local)).ok,true);
+ assert.equal(server.row.snapshot.fields.assinaturaDespertada,'talia-absorcao-v1');
+ const reopened=await env.api.resolveCharacterForOpen('local-1',local);
+ for(const key of ['fields','abilities','manifestations','equipment','enchantments','notes','photo'])assert.deepEqual(copy(reopened.character[key]),local[key],key);
+ assert.equal(reopened.character.coyoteEyes,undefined);
+});

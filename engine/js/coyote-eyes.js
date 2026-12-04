@@ -87,11 +87,10 @@
   function awakened(character) { return character?.coyoteEyes?.version === 2 && character.coyoteEyes.awakened === true; }
   function canAwaken(character) {
     return typeof character?.fields?.nome === 'string'
-      && character.fields.nome.trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR') === 'coyote summers'
-      && (awakened(character) || eligible(character));
+      && character.fields.nome.trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR') === 'coyote summers';
   }
   function awaken(character) {
-    if (!canAwaken(character)) throw new Error('Este código só pode ser resgatado na ficha de Coyote Summers com sua Assinatura original.');
+    if (!canAwaken(character)) throw new Error('Este código só pode ser resgatado na ficha de Coyote Summers.');
     const next=clone(character);
     if (awakened(next)) return next;
     next.fields.assinatura='Rei dos Espectros';
@@ -109,7 +108,7 @@
         'Esta manifestação não permite atravessar paredes completamente fechadas.'),
       create('Intervenção Espectral','4','Reação','Ambos os Olhos','',
         'Através da sintonia entre seus olhos, Coyote estabelece comunicação com os espectros presentes ao seu redor, solicitando que interfiram momentaneamente no mundo físico.\n\nAo utilizar esta manifestação, escolher um dos seguintes pedidos:\n\nProteja-me\n\nAo ser atingido por um ataque, Coyote solicita que um espectro torne seu corpo momentaneamente intangível, anulando completamente o dano e os efeitos daquele ataque.\n\nEste pedido pode ser utilizado apenas uma vez por rodada.\n\nPersiga-o\n\nQuando um adversário dentro do alcance de sua arma se deslocar voluntariamente, Coyote solicita que um espectro acompanhe seus movimentos, permitindo realizar imediatamente um disparo contra aquele adversário.\n\nO disparo exige um teste normal de Pontaria e deve respeitar o alcance da arma e a linha de tiro.\n\nImpeça-o\n\nQuando um adversário em alcance curto realizar um ataque contra um aliado, Coyote solicita que um espectro interfira nos movimentos do agressor.\n\nO adversário sofre −1d20 em seu teste de ataque.',
-        'Cada pedido custa individualmente 4 PN por utilização. A limitação de uma utilização por rodada aplica-se especificamente ao pedido Proteja-me.')
+        'Cada pedido custa individualmente 4 PN por utilização. A limitação de uma utilização por rodada aplica-se exclusivamente ao pedido Proteja-me. Os demais pedidos seguem as regras convencionais de Reação.')
     ];
     next.coyoteEyes={version:2,awakened:true};
     return next;
@@ -156,13 +155,10 @@
     const label=document.getElementById('coyoteEyeLabel');
     if (identity!==currentIdentity) { resetSequence(); clearTimeout(animationTimer); panel.querySelector('.coyote-reveal')?.remove(); panel.classList.remove('coyote-revealing','coyote-switching'); currentIdentity=identity; }
     const eye=effectiveEye(character);
-    let description=panel.querySelector('.coyote-signature-description');
+    global.SignatureAwakenings?.render(character,panel);
     if (awakened(character)) {
-      if (!description) { description=document.createElement('section'); description.className='coyote-signature-description'; panel.querySelector('#listaManifestacoes').before(description); }
-      const title=document.createElement('h3'),text=document.createElement('p');
-      title.textContent=character.fields.assinatura; text.textContent=character.fields.descricaoAssinatura; text.style.whiteSpace='pre-line'; description.replaceChildren(title,text);
       clearTimeout(animationTimer); panel.querySelector('.coyote-reveal')?.remove(); panel.classList.remove('coyote-revealing','coyote-switching');
-    } else description?.remove();
+    }
     const revealed=bound() && character.coyoteEyes?.unlocked;
     label.hidden=!revealed;
     label.textContent=revealed ? (eye==='left' ? 'OLHO ESQUERDO — CONFIANTE' : 'OLHO DIREITO — INSEGURO') : '';
@@ -195,7 +191,7 @@
   async function redeemTrueSignature() {
     resetSequence();
     if (busy || !hooks?.canEdit()) return false;
-    if (!canAwaken(hooks.read())) throw new Error('Este código só pode ser resgatado na ficha de Coyote Summers com sua Assinatura original.');
+    if (!canAwaken(hooks.read())) throw new Error('Este código só pode ser resgatado na ficha de Coyote Summers.');
     if (awakened(hooks.read())) return true;
     busy=true;
     try { const ok=await hooks.awaken(awaken); refresh(); return ok; }

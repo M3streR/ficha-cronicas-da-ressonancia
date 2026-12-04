@@ -8163,40 +8163,44 @@ function updateResourceAdjusterContext() {
   if (restoreLabel) restoreLabel.textContent = `Restaurar ${label} ao máximo`;
 }
 
+async function commitSignatureAwakening(transform) {
+  if (!activeCharacterCanMutate('edit')) return false;
+  captureState();
+  const previous=cloneCharacterState(), characterId=activeCharacterId;
+  const token=beginActiveCharacterOperation('edit');
+  if (storageMode === 'v4' && characterEditAuthority() && !token) return false;
+  // Update only the affected controls: restoreState would recalculate resources.
+  const apply=character => {
+    const replaceManifestations=JSON.stringify(window.CoyoteEyes.activeRecords(state))!==JSON.stringify(window.CoyoteEyes.activeRecords(character));
+    state.fields={...character.fields};
+    state.abilities=cloneCharacterState(character.abilities);
+    state.manifestations=cloneCharacterState(character.manifestations);
+    if (character.coyoteEyes) state.coyoteEyes=cloneCharacterState(character.coyoteEyes); else delete state.coyoteEyes;
+    for (const id of ['assinatura','formaConjuracao']) document.getElementById(id).value=state.fields[id] || '';
+    const automatic=[...document.querySelectorAll('#listaHabilidades .automatic-class-ability')];
+    restoreDynamicList('listaHabilidades','templateHabilidade',state.abilities,'Nova habilidade');
+    document.getElementById('listaHabilidades').append(...automatic);
+    if (replaceManifestations) restoreDynamicList('listaManifestacoes','templateManifestacao',window.CoyoteEyes.activeRecords(state),'Nova Manifestação');
+    window.CoyoteEyes.refresh();
+  };
+  try {
+    apply(transform(previous));
+    if (!await saveNow(characterId,{authorityToken:token})) throw new Error('Não foi possível salvar o despertar. A ficha anterior foi preservada.');
+    return true;
+  } catch (error) {
+    if (activeCharacterId === characterId) apply(previous);
+    throw error;
+  } finally { characterEditAuthority()?.endOperation?.(token); }
+}
+
 function bindDynamicButtons() {
+  window.SignatureAwakenings.configure({read:()=>state,canEdit:()=>activeCharacterCanMutate('edit'),commit:commitSignatureAwakening});
   window.CoyoteEyes.configure({
     identity: () => activeCharacterId || '',
     read: () => state,
     canEdit: () => activeCharacterCanMutate('edit'),
     feedback: showNotification,
-    awaken: async transform => {
-      if (!activeCharacterCanMutate('edit')) return false;
-      captureState();
-      const previous=cloneCharacterState(), characterId=activeCharacterId;
-      const token=beginActiveCharacterOperation('edit');
-      if (storageMode === 'v4' && characterEditAuthority() && !token) return false;
-      // Update only the affected controls: restoreState would recalculate resources.
-      const apply=character => {
-        state.fields={...character.fields};
-        state.abilities=cloneCharacterState(character.abilities);
-        state.manifestations=cloneCharacterState(character.manifestations);
-        if (character.coyoteEyes) state.coyoteEyes=cloneCharacterState(character.coyoteEyes); else delete state.coyoteEyes;
-        for (const id of ['assinatura','formaConjuracao']) document.getElementById(id).value=state.fields[id] || '';
-        const automatic=[...document.querySelectorAll('#listaHabilidades .automatic-class-ability')];
-        restoreDynamicList('listaHabilidades','templateHabilidade',state.abilities,'Nova habilidade');
-        document.getElementById('listaHabilidades').append(...automatic);
-        restoreDynamicList('listaManifestacoes','templateManifestacao',window.CoyoteEyes.activeRecords(state),'Nova Manifestação');
-        window.CoyoteEyes.refresh();
-      };
-      try {
-        apply(transform(previous));
-        if (!await saveNow(characterId,{authorityToken:token})) throw new Error('Não foi possível salvar o despertar. A ficha anterior foi preservada.');
-        return true;
-      } catch (error) {
-        if (activeCharacterId === characterId) apply(previous);
-        throw error;
-      } finally { characterEditAuthority()?.endOperation?.(token); }
-    },
+    awaken: commitSignatureAwakening,
     switchEye: async (initialize, prepareOnly = false) => {
       if (!activeCharacterCanMutate('edit')) return { ok: false };
       captureState();
