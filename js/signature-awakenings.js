@@ -3,21 +3,23 @@
   'use strict';
   const clone=value=>JSON.parse(JSON.stringify(value));
   const name=value=>typeof value==='string'?value.trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR'):'';
-  const code=value=>typeof value==='string'?value.trim().toUpperCase():'';
+  const code=value=>typeof value==='string'?value.normalize('NFC').trim().toLocaleUpperCase('pt-BR'):'';
   const definitions=Object.freeze({
     TRUECOY0TE:{character:'Coyote Summers',signature:'Rei dos Espectros',theme:'spectral'},
-    TALIASEGREDO1:{character:'Talia Angelle',signature:'Absorção de Assinaturas',theme:'absorption'}
+    TALIASEGREDO1:{character:'Talia Angelle',signature:'Absorção de Assinaturas',theme:'absorption'},
+    'CONSTELAÇÃOKHA':{character:'Khalissa Aiye',signature:'Núcleo Estelar',theme:'celestial'}
   });
   const taliaMarker='talia-absorcao-v1';
   const taliaDescription='Durante sua formação, Talia acreditava que os selos representavam a verdadeira natureza de sua Assinatura. Entretanto, os selos eram apenas o meio pelo qual ela se manifestava.\n\nSua verdadeira Assinatura permite absorver e reproduzir manifestações de Ressonância pertencentes a outros indivíduos.\n\nAo receber diretamente um ataque proveniente de uma manifestação, seu verdadeiro selo modifica sua estrutura, adaptando-se às propriedades da Ressonância recebida e permitindo que Talia reproduza temporariamente aquela manifestação.\n\nO verdadeiro selo de Talia é denominado Flor de Absorção.';
   const taliaPassive='Ao ser atingida diretamente por um ataque proveniente de uma manifestação de Ressonância, Talia pode absorver aquela manifestação através de seu verdadeiro selo.\n\nO selo modifica sua estrutura, adaptando-se às propriedades da Assinatura absorvida e permitindo que Talia reproduza a manifestação original até o final da cena.\n\nA absorção respeita as seguintes condições:\n\n• Talia precisa ser atingida diretamente pela manifestação que deseja absorver.\n• A absorção não anula ou reduz o dano recebido.\n• Absorver uma manifestação não consome Pontos de Nexo.\n• Apenas uma manifestação pode ser absorvida por cena.\n• A manifestação absorvida permanece disponível até o final da cena.\n• A manifestação absorvida não pode ser substituída por outra durante a mesma cena.\n• A conjuração respeita o custo em PN, a ativação, o alcance, a duração e os efeitos da manifestação original.\n• Talia pode utilizar a manifestação absorvida quantas vezes seus Pontos de Nexo permitirem.\n• A absorção não concede passivas, encantamentos ou demais capacidades da Assinatura original.\n• Nenhuma manifestação absorvida é armazenada permanentemente.\n\nA primeira absorção acontece instintivamente durante o despertar da Assinatura.\n\nApós esse acontecimento, Talia poderá decidir conscientemente se deseja absorver uma manifestação que a atingiu, respeitando todas as condições estabelecidas.\n\nA manifestação absorvida será determinada pelo mestre durante a sessão.';
   function canRedeem(character,value){const definition=definitions[code(value)];return Boolean(definition&&name(character?.fields?.nome)===name(definition.character));}
-  function isAwakened(character,value){return code(value)==='TRUECOY0TE'?global.CoyoteEyes.awakened(character):code(value)==='TALIASEGREDO1'&&character?.fields?.assinaturaDespertada===taliaMarker;}
+  function isAwakened(character,value){return code(value)==='CONSTELAÇÃOKHA'?global.ResonantGaze.unlocked(character):code(value)==='TRUECOY0TE'?global.CoyoteEyes.awakened(character):code(value)==='TALIASEGREDO1'&&character?.fields?.assinaturaDespertada===taliaMarker;}
   function transform(character,value){
     const key=code(value),definition=definitions[key];
     if(!definition)throw new Error('Código não reconhecido.');
     if(!canRedeem(character,key))throw new Error(`Este código só pode ser resgatado na ficha de ${definition.character}.`);
     if(key==='TRUECOY0TE')return global.CoyoteEyes.awaken(character);
+    if(key==='CONSTELAÇÃOKHA')return global.ResonantGaze.awaken(character);
     const next=clone(character);
     if(isAwakened(next,key))return next;
     next.fields.assinatura=definition.signature;
@@ -30,7 +32,7 @@
     if(existing)Object.assign(existing,passive);else next.abilities.push(passive);
     return next;
   }
-  function revelation(value){const definition=definitions[code(value)];return definition?{title:'ASSINATURA VERDADEIRA DESPERTADA',signature:definition.signature.toLocaleUpperCase('pt-BR'),theme:definition.theme}:null;}
+  function revelation(value){const definition=definitions[code(value)];return definition?{title:definition.theme==='celestial'?'OLHAR RESSONANTE':'ASSINATURA VERDADEIRA DESPERTADA',...(definition.theme==='celestial'?{subtitle:'NOVA CAPACIDADE DESPERTADA'}:{}),signature:definition.signature.toLocaleUpperCase('pt-BR'),theme:definition.theme}:null;}
   let hooks,busy=false;
   function configure(value){hooks=value;}
   async function redeem(value){

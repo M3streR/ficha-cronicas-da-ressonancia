@@ -77,6 +77,7 @@ function renderSkills(){
 }
 function filterSkills(){const query=$('#skill-search').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();for(const row of document.querySelectorAll('.skill-row')){const name=row.dataset.name;const match=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(query);const attribute=$('#skill-attribute-filter').value;row.hidden=!match||($('#skill-filter').value==='trained'&&(state.skills[name]||'Sem Domínio')==='Sem Domínio')||(attribute!=='all'&&row.dataset.attribute!==attribute);}$('#skill-filter-count').textContent=`Exibindo ${document.querySelectorAll('.skill-row:not([hidden])').length} de ${document.querySelectorAll('.skill-row').length} perícias`;$('#skill-clear').disabled=!$('#skill-search').value;}
 function render(){
+ syncOcularTab(state);
  const f=state.fields,d=M.derived(state),hasClass=state.statisticsMode!=='custom'&&!!R.computeClassMaximums(M.snapshot(state));
  for(const input of document.querySelectorAll('[data-field]')){
   input.value=f[input.dataset.field]??'';
@@ -120,6 +121,17 @@ $('#load-test').addEventListener('click',async()=>{if(dirty&&!confirm('Carregar 
 $('#import-test').addEventListener('change',async event=>{const file=event.target.files[0];event.target.value='';if(!file)return;try{let raw;try{raw=JSON.parse(await file.text());}catch{throw Error('Não foi possível ler um JSON válido. O teste atual foi preservado.');}const original=M.validate(raw);if(original.photo){const image=new Image();image.src=original.photo;try{await image.decode();}catch{throw Error('A imagem do JSON não pôde ser decodificada. Importação cancelada.');}}const next=M.restore(original);if(!confirm('Importar somente no ambiente experimental? O teste atual será preservado em backup. Nenhum vínculo Online será utilizado.'))return;await replaceTest(next);feedback('JSON importado no banco experimental. Dados das seis abas preservados.');}catch(e){feedback(e.message);}});
 $('#export-test').addEventListener('click',()=>{const latest=window.FichaV2Bridge?.getEngine()?.getState();const exported=latest?(dirty?{...latest,fields:{...latest.fields,...state.fields},skills:{...latest.skills,...state.skills}}:latest):state;const blob=new Blob([JSON.stringify(exported,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ficha-v2-teste-cronicas.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback('JSON exportado com os dados completos. O arquivo exportado não cria nem altera vínculos online.');});
 const tabs = [...document.querySelectorAll('[role=tab]')];
+function syncOcularTab(character){
+ const nav=document.querySelector('.tabs');let tab=document.getElementById('tab-olhar');
+ const unlocked=character.resonantGaze?.version===1&&character.resonantGaze.unlocked===true;
+ if(unlocked&&!tab){
+  tab=document.createElement('button');tab.id='tab-olhar';tab.className='tab';tab.type='button';tab.setAttribute('role','tab');tab.setAttribute('aria-selected','false');tab.setAttribute('aria-controls','complete-engine');tab.tabIndex=-1;tab.dataset.tab='olhar';
+  tab.innerHTML='<svg aria-hidden="true"><use href="#i-eye"/></svg><span>Olhar Ressoante</span>';
+  nav.insertBefore(tab,document.getElementById('tab-anotacoes'));bindTab(tab);
+ }else if(!unlocked&&tab){const wasActive=tab.getAttribute('aria-selected')==='true';tab.remove();if(wasActive)void selectTab(document.getElementById('tab-geral'));}
+ tabs.splice(0,tabs.length,...nav.querySelectorAll('[role=tab]'));
+ if(unlocked)nav.dataset.ocular='true';else delete nav.dataset.ocular;
+}
 let tabRequest = 0;
 let tabNavigation = Promise.resolve();
 function selectTab(tab, focus = false) {
@@ -155,7 +167,8 @@ async function activateTab(tab, focus) {
     feedback(error.message);
   }
 }
-for(const [index,tab]of tabs.entries()){tab.addEventListener('click',()=>selectTab(tab));tab.addEventListener('keydown',event=>{let next;if(event.key==='ArrowRight')next=(index+1)%tabs.length;if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;if(event.key==='Home')next=0;if(event.key==='End')next=tabs.length-1;if(next!==undefined){event.preventDefault();selectTab(tabs[next],true);}});}
+function bindTab(tab){tab.addEventListener('click',()=>selectTab(tab));tab.addEventListener('keydown',event=>{const index=tabs.indexOf(tab);let next;if(event.key==='ArrowRight')next=(index+1)%tabs.length;if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;if(event.key==='Home')next=0;if(event.key==='End')next=tabs.length-1;if(next!==undefined){event.preventDefault();selectTab(tabs[next],true);}});}
+tabs.forEach(bindTab);
 $('.return-button').addEventListener('click',()=>selectTab(tabs[0],true));
 window.addEventListener('beforeunload',event=>{if(dirty){persist();event.preventDefault();event.returnValue='';}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)persist();});

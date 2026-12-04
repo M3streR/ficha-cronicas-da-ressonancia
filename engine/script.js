@@ -4859,6 +4859,7 @@ function updateResourceUI(resourceId) {
   if (resourceId === 'pnAtual') {
     updateAllManifestationUseStates();
     window.GoldGeneration.refresh({ cards: false });
+    window.ResonantGaze?.refresh();
   }
   updateMobileResource(resourceId);
   if (document.getElementById('ajusteRecurso')?.value === resourceId) updateResourceAdjusterContext();
@@ -5208,6 +5209,8 @@ function restoreState(saved) {
   state.manifestations = Array.isArray(restored.manifestations) ? cloneCharacterState(restored.manifestations) : [];
   if (restored.coyoteEyes !== undefined) state.coyoteEyes = window.CoyoteEyes.normalize(restored.coyoteEyes);
   else delete state.coyoteEyes;
+  if (restored.resonantGaze !== undefined) state.resonantGaze = window.ResonantGaze.normalize(restored.resonantGaze);
+  else delete state.resonantGaze;
   state.notes = Array.isArray(restored.notes) ? cloneCharacterState(restored.notes) : [];
   state.activeEffects = Array.isArray(restored.activeEffects) ? cloneCharacterState(restored.activeEffects) : [];
   state.criticalStates = normalizeCriticalStates(restored.criticalStates);
@@ -5263,6 +5266,7 @@ function restoreState(saved) {
   isRestoring = false;
   window.GoldGeneration.refresh();
   window.CoyoteEyes.refresh();
+  window.ResonantGaze.refresh();
   if (normalizedAttributeIds.length) scheduleSave();
 }
 
@@ -8172,20 +8176,27 @@ async function commitSignatureAwakening(transform) {
   // Update only the affected controls: restoreState would recalculate resources.
   const apply=character => {
     const replaceManifestations=JSON.stringify(window.CoyoteEyes.activeRecords(state))!==JSON.stringify(window.CoyoteEyes.activeRecords(character));
+    const replaceAbilities=JSON.stringify(state.abilities)!==JSON.stringify(character.abilities);
     state.fields={...character.fields};
     state.abilities=cloneCharacterState(character.abilities);
     state.manifestations=cloneCharacterState(character.manifestations);
     if (character.coyoteEyes) state.coyoteEyes=cloneCharacterState(character.coyoteEyes); else delete state.coyoteEyes;
+    if (character.resonantGaze) state.resonantGaze=cloneCharacterState(character.resonantGaze); else delete state.resonantGaze;
     for (const id of ['assinatura','formaConjuracao']) document.getElementById(id).value=state.fields[id] || '';
-    const automatic=[...document.querySelectorAll('#listaHabilidades .automatic-class-ability')];
-    restoreDynamicList('listaHabilidades','templateHabilidade',state.abilities,'Nova habilidade');
-    document.getElementById('listaHabilidades').append(...automatic);
+    if (replaceAbilities) {
+      const automatic=[...document.querySelectorAll('#listaHabilidades .automatic-class-ability')];
+      restoreDynamicList('listaHabilidades','templateHabilidade',state.abilities,'Nova habilidade');
+      document.getElementById('listaHabilidades').append(...automatic);
+    }
     if (replaceManifestations) restoreDynamicList('listaManifestacoes','templateManifestacao',window.CoyoteEyes.activeRecords(state),'Nova Manifestação');
     window.CoyoteEyes.refresh();
+    window.ResonantGaze.refresh();
   };
   try {
     apply(transform(previous));
     if (!await saveNow(characterId,{authorityToken:token})) throw new Error('Não foi possível salvar o despertar. A ficha anterior foi preservada.');
+    const notification=document.getElementById('globalNotification');
+    if (notification?.classList.contains('error')&&notification.textContent.includes('salvar')) notification.hidden=true;
     return true;
   } catch (error) {
     if (activeCharacterId === characterId) apply(previous);
@@ -8193,7 +8204,33 @@ async function commitSignatureAwakening(transform) {
   } finally { characterEditAuthority()?.endOperation?.(token); }
 }
 
+async function useOcularAbility(id) {
+  if (!activeCharacterCanMutate('edit')) return {ok:false,message:'Assuma a edição deste personagem para utilizar a habilidade.'};
+  const characterId=activeCharacterId,record=window.ResonantGaze.ability(state,id);
+  if (!record) return {ok:false,message:'Habilidade ocular indisponível.'};
+  if (numberValue('pnAtual')<record.cost) return {ok:false,message:`PN insuficiente: são necessários ${record.cost} PN.`};
+  if (record.cost>0&&!confirm(`Usar ${record.name} e gastar ${record.cost} PN?`)) return {ok:false,message:'Utilização cancelada. Nenhum PN foi gasto.'};
+  if (characterId!==activeCharacterId||!activeCharacterCanMutate('edit')) return {ok:false,message:'A ficha mudou. Tente novamente.'};
+  const current=numberValue('pnAtual');
+  if (current<record.cost) return {ok:false,message:`PN insuficiente: são necessários ${record.cost} PN.`};
+  const token=beginActiveCharacterOperation('edit');
+  if (storageMode==='v4'&&characterEditAuthority()&&!token) return {ok:false,message:'A ficha está sendo editada em outra aba.'};
+  const input=document.getElementById('pnAtual'),previous=input.value;
+  try {
+    input.value=String(current-record.cost);
+    updateResourceUI('pnAtual');
+    scheduleSave();
+    if (!await saveNow(characterId,{authorityToken:token})) throw new Error('Não foi possível salvar a utilização. Os PN anteriores foram preservados.');
+    window.dispatchEvent(new CustomEvent('cronicas:ocular-updated'));
+    return {ok:true,message:`${record.name} utilizada. ${record.cost} PN gastos. Restam ${numberValue('pnAtual')} PN.`};
+  } catch (error) {
+    if (activeCharacterId===characterId) {input.value=previous;state.fields.pnAtual=previous;updateResourceUI('pnAtual');}
+    throw error;
+  } finally {characterEditAuthority()?.endOperation?.(token);}
+}
+
 function bindDynamicButtons() {
+  window.ResonantGaze.configure({read:()=>state,identity:()=>activeCharacterId,canEdit:()=>activeCharacterCanMutate('edit'),pn:()=>numberValue('pnAtual'),use:useOcularAbility,feedback:showNotification});
   window.SignatureAwakenings.configure({read:()=>state,canEdit:()=>activeCharacterCanMutate('edit'),commit:commitSignatureAwakening});
   window.CoyoteEyes.configure({
     identity: () => activeCharacterId || '',
@@ -8510,6 +8547,10 @@ function validateImportedSheet(imported) {
     try { normalized.coyoteEyes = window.CoyoteEyes.normalize(imported.coyoteEyes); }
     catch (error) { return { valid: false, reason: 'invalid', message: error.message }; }
   }
+  if (imported.resonantGaze !== undefined) {
+    try { normalized.resonantGaze = window.ResonantGaze.normalize(imported.resonantGaze); }
+    catch (error) { return { valid:false,reason:'invalid',message:error.message }; }
+  }
   const corrections = [];
   if (Object.prototype.hasOwnProperty.call(normalized.fields, 'totalis')) {
     delete normalized.fields.totalis;
@@ -8524,6 +8565,7 @@ function validateImportedSheet(imported) {
     'enchantments',
     'goldGeneration',
     'coyoteEyes',
+    'resonantGaze',
     'abilities',
     'manifestations',
     'automaticAbilityFavorites',

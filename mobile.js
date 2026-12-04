@@ -12,7 +12,7 @@
  tabs.before(rail);rail.append(previous,tabs,next);
  function revealTab(){if(!mobile.matches)return;const tab=tabs.querySelector('[aria-selected="true"]');if(!tab)return;const r=tab.getBoundingClientRect(),v=tabs.getBoundingClientRect();if(r.left<v.left||r.right>v.right)tabs.scrollLeft+=r.left-v.left-(v.width-r.width)/2;}
  function updateNavigation(){const items=[...tabs.querySelectorAll('[role=tab]')],index=items.findIndex(tab=>tab.getAttribute('aria-selected')==='true');for(const[button,target,fallback]of [[previous,items[index-1],'Aba anterior'],[next,items[index+1],'Próxima aba']]){button.disabled=!target||tabs.inert;const label=target?'Ir para '+target.textContent.trim():fallback;button.setAttribute('aria-label',label);button.title=label;}revealTab();}
- new MutationObserver(updateNavigation).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected','inert']});
+ new MutationObserver(updateNavigation).observe(tabs,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected','inert']});
  let width=0;
  function fit(){const v=window.visualViewport;document.documentElement.style.setProperty('--mobile-visible-height',`${v?.height||innerHeight}px`);document.documentElement.style.setProperty('--mobile-visible-top',`${v?.offsetTop||0}px`);}
  // A viewport scroll must not pull the tab strip back while the player browses it.

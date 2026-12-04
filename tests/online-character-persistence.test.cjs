@@ -241,6 +241,7 @@ function createEnvironment(server, getLocal, storage = createStorage(), options 
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/gold-generation.js'), 'utf8'), context, { filename: 'gold-generation.js' });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/coyote-eyes.js'), 'utf8'), context, { filename: 'coyote-eyes.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/resonant-gaze.js'), 'utf8'), context, { filename: 'resonant-gaze.js' });
   vm.runInContext(collaborationSource, context, { filename: 'chronicles-collaboration.js' });
   serviceState.emit = (type, detail = {}) => emit(listeners, type, detail);
   serviceState.setOnline = online => {
@@ -979,4 +980,19 @@ test('despertar de Talia preserva manifestações, recursos e marcador no snapsh
  const reopened=await env.api.resolveCharacterForOpen('local-1',local);
  for(const key of ['fields','abilities','manifestations','equipment','enchantments','notes','photo'])assert.deepEqual(copy(reopened.character[key]),local[key],key);
  assert.equal(reopened.character.coyoteEyes,undefined);
+});
+
+test('Olhar Ressoante acompanha snapshot, reabertura e backup sem alterar a Assinatura convencional', async () => {
+ const modelWindow={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../js/resonant-gaze.js'),'utf8'),{window:modelWindow});
+ const local=localCharacter('Khalissa Aiye');local.fields.assinatura='Assinatura convencional';local.fields.pnAtual='7';
+ const originalManifestations=copy(local.manifestations),server=createServer();server.row=publishedRow(local,server);server.row.snapshot=copy(local);delete server.row.snapshot.notes;delete server.row.snapshot.photo;
+ const env=createEnvironment(server,()=>({id:'local-1',name:local.fields.nome,level:1,className:'Vanguarda',thumbnail:'thumb',character:local}));
+ await env.api.resolveCharacterForOpen('local-1',local);local.resonantGaze=copy(modelWindow.ResonantGaze.initial());
+ assert.equal((await env.api.synchronizePublishedCharacter('local-1',local)).ok,true);
+ assert.deepEqual(server.row.snapshot.resonantGaze,local.resonantGaze);assert.deepEqual(server.row.snapshot.manifestations,originalManifestations);assert.equal(server.row.snapshot.fields.assinatura,'Assinatura convencional');
+ const reopened=await env.api.resolveCharacterForOpen('local-1',local);assert.deepEqual(copy(reopened.character.resonantGaze),local.resonantGaze);assert.deepEqual(reopened.character.notes,local.notes);
+ local.fields.pnAtual='5';server.row.snapshot.resonantGaze.abilities[0].description='Texto atualizado Online';server.row.updated_at=server.timestamp();
+ assert.equal((await env.api.synchronizePublishedCharacter('local-1',local)).conflict,true);assert.equal((await env.api.resolveCharacterConflict('local-1','use-online')).ok,true);
+ assert.equal(env.serviceState.backups[0].request.character.fields.pnAtual,'5');assert.deepEqual(env.serviceState.backups[0].request.character.resonantGaze,local.resonantGaze);
+ assert.equal(env.serviceState.replaced.character.resonantGaze.abilities[0].description,'Texto atualizado Online');assert.equal(env.serviceState.replaced.character.fields.assinatura,'Assinatura convencional');
 });

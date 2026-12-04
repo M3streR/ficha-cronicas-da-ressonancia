@@ -517,6 +517,7 @@
       abilities: clone(source.abilities || []),
       manifestations: clone(source.manifestations || []),
       ...(source.coyoteEyes !== undefined ? { coyoteEyes: global.CoyoteEyes ? global.CoyoteEyes.normalize(source.coyoteEyes) : clone(source.coyoteEyes) } : {}),
+      ...(source.resonantGaze !== undefined ? { resonantGaze: global.ResonantGaze ? global.ResonantGaze.normalize(source.resonantGaze) : clone(source.resonantGaze) } : {}),
       automaticAbilityFavorites: clone(source.automaticAbilityFavorites || {}),
       activeEffects: clone(source.activeEffects || []),
       criticalStates: clone(source.criticalStates || {
