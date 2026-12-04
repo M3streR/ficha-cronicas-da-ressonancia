@@ -25,9 +25,9 @@ for(const eye of ['legacy','right','left'])test(`despertar de ${eye}: substitui 
  assert.deepEqual(plain(api.awaken(result)),result,'resgate repetido é inerte');
  assert.deepEqual(plain(api.normalize(JSON.parse(JSON.stringify(result.coyoteEyes)))),result.coyoteEyes);
 });
-test('rejeita outra ficha com os mesmos poderes e rejeita apenas o nome sem os registros',()=>{
+test('valida exclusivamente pelo nome, sem exigir registros antigos',()=>{
  const other=fixture();other.fields.nome='Outro personagem';const before=plain(other);assert.throws(()=>api.awaken(other),/só pode/);assert.deepEqual(other,before);
- assert.throws(()=>api.awaken({fields:{nome:'Coyote Summers'},manifestations:[]}),/só pode/);
+ assert.equal(api.awaken({fields:{nome:'Coyote Summers'},manifestations:[]}).manifestations.length,3);
 });
 test('textos: conjuração, rerrolagem, três pedidos e restrição específica de Proteja-me',()=>{
  const result=plain(api.awaken(fixture())),[precision,passage,intervention]=result.manifestations;
@@ -35,7 +35,7 @@ test('textos: conjuração, rerrolagem, três pedidos e restrição específica 
  assert.equal(passage.acao,'Ação de Movimento');assert.equal(passage.alcance,'9 metros');assert.match(passage.descricao,/Olho Esquerdo/);assert.match(passage.limitacoes,/paredes completamente fechadas/);
  assert.equal(intervention.acao,'Reação');assert.match(intervention.descricao,/Ambos os Olhos/);
  for(const text of ['Proteja-me','Persiga-o','Impeça-o','−1d20','linha de tiro','anulando completamente o dano e os efeitos'])assert(intervention.efeito.includes(text));
- assert.match(intervention.limitacoes,/individualmente 4 PN por utilização/);assert.match(intervention.limitacoes,/especificamente ao pedido Proteja-me/);
+ assert.match(intervention.limitacoes,/individualmente 4 PN por utilização/);assert.match(intervention.limitacoes,/exclusivamente ao pedido Proteja-me/);assert.match(intervention.limitacoes,/regras convencionais de Reação/);
  assert.match(result.abilities.at(-1).efeito,/não consome Pontos de Nexo/);
 });
 test('normalização do despertar descarta referências antigas e captura usa só a lista nova',()=>{
