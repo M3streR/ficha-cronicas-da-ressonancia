@@ -383,3 +383,10 @@ test('Realtime relê ambos os olhos e preserva o conjunto original, sem modal', 
  assert.equal(harness.local.manifestations[0].custo,'02');
  assert.deepEqual(harness.local.notes,localCharacter('x').notes);
 });
+
+test('Realtime transporta capacidades oculares separadamente das manifestações convencionais', async()=>{
+ const harness=await openPublishedHarness(),original=copy(harness.local.manifestations);
+ const gaze={version:1,unlocked:true,description:'Olhar',passives:[{id:'past',name:'Visão do Passado',cost:0,description:'Passiva'}],abilities:[{id:'core',name:'Núcleo Estelar',cost:2,description:'Efeito confirmado'}]};
+ harness.server.row.snapshot.resonantGaze=gaze;harness.server.row.updated_at=harness.server.timestamp();harness.channels.at(-1).emit('UPDATE');await wait();
+ assert.deepEqual(harness.local.resonantGaze,gaze);assert.deepEqual(harness.local.manifestations,original);assert.deepEqual(harness.local.notes,localCharacter('x').notes);
+});
