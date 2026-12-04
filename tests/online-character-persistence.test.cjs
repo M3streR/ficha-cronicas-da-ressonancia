@@ -947,3 +947,19 @@ test('dois olhos seguem CAS, reabertura e backup de conflito sem perder conjunto
  assert.equal(env.serviceState.replaced.character.manifestations[0].custo,'02');
  assert.deepEqual(env.serviceState.replaced.character.photo,local.photo);
 });
+
+test('Assinatura verdadeira segue snapshot e reabertura sem ressuscitar os olhos antigos', async () => {
+ const local=localCharacter('Coyote Summers');
+ local.fields.assinatura='Rei dos Espectros';local.fields.formaConjuracao='Ambos os Olhos';local.fields.descricaoAssinatura='Descrição espectral preservada';
+ local.coyoteEyes={version:2,awakened:true};
+ local.manifestations=[{nome:'Precisão Espectral',custo:'2'},{nome:'Passagem Espectral',custo:'2'},{nome:'Intervenção Espectral',custo:'4'}];
+ local.abilities=[{nome:'Visão Espectral',custo:'0 PN',efeito:'Sempre ativa'}];
+ const server=createServer();server.row=publishedRow(local,server);server.row.snapshot=copy(local);delete server.row.snapshot.notes;delete server.row.snapshot.photo;
+ const env=createEnvironment(server,()=>({id:'local-1',name:local.fields.nome,level:1,className:'Vanguarda',thumbnail:'thumb',character:local}));
+ await env.api.resolveCharacterForOpen('local-1',local);
+ local.manifestations[1].descricao='Conjuração: Olho Esquerdo.';
+ assert.equal((await env.api.synchronizePublishedCharacter('local-1',local)).ok,true);
+ assert.deepEqual(server.row.snapshot.coyoteEyes,{version:2,awakened:true});
+ const reopened=await env.api.resolveCharacterForOpen('local-1',local);
+ for(const key of ['fields','coyoteEyes','manifestations','abilities','notes','photo'])assert.deepEqual(copy(reopened.character[key]),local[key],key);
+});
